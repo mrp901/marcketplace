@@ -44,6 +44,19 @@ skill never applies. Never promise more than the tick does: a fold's line must n
 If a bullet doesn't deserve a board line, it wasn't a Surfaced item and belongs in Flags
 instead. Nothing actionable means nothing appended and no canvas call.
 
+**One attended-backlog line, never one per deferral.** Everything an unattended run cannot
+do (the deferred index rows and ledger work in `dream-note-format.md`, "The attended
+backlog", and the voice re-sample once due 7 days) shares one line, posted when the first
+of them appears and never again while it is open; the run note and dream note carry the
+current counts. It reads as the ask, not the backlog:
+
+```
+- [ ] (dream:261211-1) 🧹 attended dream owed: 24 Memory and 9 Dreams index rows, 10 ledger items, voice re-sample due since 25 Nov · say "dream" in a local session · tick → kb-dream clears it at the next attended dream
+```
+
+The tick effect is this line's own: a cloud `settle` cannot do the work, so the line must
+not promise `applies the fix`.
+
 ## Then record the run
 
 No post, no webhook. Write `state.runs.kb-dream`:
@@ -51,7 +64,7 @@ No post, no webhook. Write `state.runs.kb-dream`:
 ```yaml
 kb-dream:
   last_run_at: 2026-09-22T02:05:00+10:00
-  status: ok            # quiet on a genuinely quiet run
+  status: ok            # quiet on a genuinely quiet run; partial when an owed write did not land
   note: "curated 4, surfaced 3 · flags: 1 stale name pair · closed since last dream: 2 done by you, 1 by me"
   ref: Dreams/2026-09-22-dream.md
   health: {tag: amber, why: "unmarked voice-ledger items 5, run the voice review", at: 2026-09-22T02:05:00+10:00}
@@ -63,5 +76,5 @@ measure it, and never a board line; the briefing repeats it while it is amber or
 `note` is at most two lines: the Curated count and Surfaced count, then the condensed
 Flags and what closed since the last dream. Depth lives in the dream note. The briefing's
 Runs block carries this to the user; `profile.briefing.expected_runs` calls this skill
-overdue if it stops running, which replaces the old proof-of-life post. A monthly run
-adds the registry and voice review summaries to the note's second line.
+overdue if it stops running, which replaces the old proof-of-life post. A run that did the
+registry review or the re-sample adds its summary to the note's second line.

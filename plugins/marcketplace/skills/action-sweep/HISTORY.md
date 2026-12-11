@@ -1,5 +1,27 @@
 # action-sweep - design rationale (for editors; not loaded at runtime)
 
+## 2026-12-11 skill-eval (red health): cursors that move, comments read per issue (1.16.0)
+
+Three red checks (29 Nov, 6 and 11 Dec): `chat_since` stuck at 28 Oct for 44 days, the Jira
+mention scan dark or held at 16 Nov, and holes found only by reading the run note.
+
+- **Oldest-first chat searches.** Newest-first searches under a cap read the newest end and
+  never reached the old one, so the 1.10.3 hold kept the cursor where it was and every run
+  re-read the same pages. Each search now runs oldest-first from `chat_since` (Slack
+  `sort: timestamp`, `sort_dir: asc`), so a capped run has read everything up to its newest hit
+  and the cursor advances to the least-advanced search. Rejected: advancing to the oldest hit
+  read (it jumps the unread range, the silent loss the hold prevents). A connector that cannot
+  sort ascending keeps the old hold.
+- **Per-issue comment reads.** A JQL search with the comment field returns only the newest
+  few comments, truncated, with no account id. The scan now pages issues oldest-first
+  (`budgets.action-sweep.mention_issues`, default 25) and reads each issue's comments on their
+  own (`listJiraIssueComments`, html), so `scanned_through` advances with the issues read.
+- **Partial on a coverage hole.** A cursor that stopped short of the run start, or a source
+  that could not be reached, records `status: partial` (`shared/token-discipline.md` rule 7).
+- **Ticket updated-time.** A line saying a ticket lacks something names the `updated` time it
+  was read at, and `targeted` re-checks the ticket before drafting (the 8 Dec line about a
+  field already filled in by 11 Dec could not be dated).
+
 ## 2026-11-04 plain to-dos leave the board (1.12.0)
 
 A tick on a to-do line dispatched `inline:to-do`, which only copied the line into the

@@ -11,14 +11,24 @@ Use this method instead, every run:
 
 1. `tracker: search issues (JQL)` for issues the user is assignee or reporter on **and**
    still watches: `(assignee = currentUser() OR reporter = currentUser()) AND watcher =
-   currentUser() AND updated >= <cursor>` (or the cold-start window - see
-   `gather-procedure.md`), fields `summary, status, comment`, comment bodies in the
-   tracker's structured format (Jira: ADF, `responseContentFormat: adf`), never markdown.
-2. For each issue returned, scan its comments for a tag: the user's name in a mention,
-   matched two ways, either hit counts. (a) A mention node whose account id is
-   `user.tracker_account_id`. The markdown format strips that id - the node renders as
+   currentUser() AND updated >= <cursor> ORDER BY updated ASC` (or the cold-start window
+   - see `gather-procedure.md`), fields `summary, status, updated` only, paged until the
+   results run out or `budgets.action-sweep.mention_issues` issues have been read. Oldest
+   first, so `scanned_through` advances to the `updated` of the last issue whose comments
+   were fully read and a capped run still makes progress; a capped run is `partial` and
+   its note says how far it reached.
+2. For each issue returned, read its comments on their own, in the tracker's structured
+   format, never markdown, newest first, paging until a comment predates the cursor
+   (Jira connector: `listJiraIssueComments`, `responseContentFormat: html`; ADF where
+   the connector offers it). Never use the comments a JQL search embeds: on the
+   reference instance they are cut to the newest five, bodies truncated, mention ids
+   stripped (one issue on 11 Dec: 5 of 21), and since 24 Nov the comment scan built on
+   them has reported "comment field not enabled on this Jira site". Scan for a tag: the
+   user's name in a mention, matched two ways, either hit counts. (a) A mention node
+   whose account id is `user.tracker_account_id` (ADF `attrs.id`; the connector's HTML
+   `data-user-id`). Markdown and JQL-embedded bodies strip that id - the node renders as
    `<custom data-type="mention" data-id="id-0">@<user.name></custom>`, a placeholder,
-   not the account - which is why step 1 asks for the structured format. (b) The literal
+   not the account - which is why this step reads the structured format. (b) The literal
    string `@<user.name>` (or the `@` text of any node (a) matched, the tracker's own
    spelling) in the comment text, which catches a tag typed as plain text that never
    became a mention node and carries no id anywhere. A comment with neither is not a

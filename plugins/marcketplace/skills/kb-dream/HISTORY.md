@@ -1,5 +1,31 @@
 # kb-dream - design rationale (for editors; not loaded at runtime)
 
+## 2026-12-11 skill-eval (red health): unattended runs that write, and a learning half that runs (proposed)
+
+Two red checks (6 and 11 Dec): three read-only cloud runs in three weeks (21 Nov, 10 Dec,
+11 Dec), three settles partial on the same index backfill, registry review 70 days overdue,
+20 memory entries at `fold_status: none`, voice asks landing as one board line per session.
+What worked is untouched: settles that could act came back `done` with report lines, and
+Surfaced items keep their own tags.
+
+- **Folder ids came from a name search.** `sharepoint_folder_search "Dreams"` also matches
+  `.utility/dreams` and this skill's own `.utility/dream-recycle/<date>/.../Dreams`; on 10 Dec
+  the cloud run saw only those. A by-path listing of `kb.remote.path_prefix`
+  (`file:///<driveId>/<path>`) returns every top-level folder with its id in one read
+  (checked 11 Dec: it returned the real `Dreams` id). Rejected: pinning ids in the profile
+  (a new key, and stale the day a folder is recreated).
+- **Full mode and the registry review never ran unattended.** Nothing said full needs an
+  attended run, yet the 2 to 9 Dec runs all chose incremental and wrote "needs an attended
+  run". The registry review reads and writes state only, so it now has its own 30-day clock,
+  as the voice re-sample got in 1.4.0; the mode rule says an unattended fire counts.
+- **Large files.** The 20 KB writers' cap now also bounds what an unattended run retypes, and
+  everything over it shares one attended-backlog line, derived from the vault each time, no
+  state key. Below the cap retyping is expected (runs had deferred 10 to 20 KB files too).
+- **Status.** A run whose dream note, memory entry or log line did not land is `partial`; the
+  "nothing to curate" pass records `ok`, not the off-schema `done` the 25 Oct check caught.
+- **Folds.** Incremental runs never re-read an older memory entry, so `none` had no way out.
+  Each run now sweeps up to five.
+
 ## 2026-11-10 neutral channel field (1.14.0)
 
 `customer.reseller` became `customer.via` (the partner or channel a customer buys through) so the

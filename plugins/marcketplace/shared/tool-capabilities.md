@@ -15,13 +15,14 @@ The starting set below is not exhaustive on its own; it is extended with every v
 | `chat: search users` | Resolve a name to a user id when not already known | `slack_search_users` | briefing |
 | `chat: send message` | Post directly to a channel - the `chat_message` notify fallback | `slack_send_message` | briefing, kb-dream, notify fallback (any skill) |
 | `tracker: search issues (JQL)` | Query the issue tracker for a candidate set | `searchJiraIssuesUsingJql` | briefing, action-sweep, action-list, jira-story, idea-spar (prior-statement sweep) |
-| `tracker: get issue` | Fetch one issue's full fields, comments, links | `getJiraIssue` | action-sweep, action-list, jira-story |
+| `tracker: get issue` | Fetch one issue's full fields and links; the connector returns only a comment count, not the comments | `getJiraIssue` | action-sweep, action-list, jira-story |
+| `tracker: read comments` | Read one issue's comments, paged; `responseContentFormat` is `markdown` or `html` (not `adf`); `html` carries each mention's account id (`data-user-id`) and `parentId` on replies | `listJiraIssueComments` | action-sweep |
 | `tracker: create issue` | File a new issue | `createJiraIssue` | action-sweep (push), action-list, jira-story (new mode) |
 | `tracker: edit issue` | Update fields on an existing issue; a description edit replaces the whole text | `editJiraIssue` | jira-story |
 | `tracker: link issues` | Create a real link between two issues | `createIssueLink` | jira-story |
 | `tracker: add comment` | Post a non-destructive comment to an existing issue | `addCommentToJiraIssue` | action-sweep (push), action-list |
 | `ideas: search issues (JQL)` | Query the ideas board for a candidate | `searchJiraIssuesUsingJql` (ideas project) | idea-spar |
-| `ideas: get issue` | Fetch one idea's full fields and comments | `getJiraIssue` (ideas project) | idea-spar |
+| `ideas: get issue` | Fetch one idea's full fields (comments: `tracker: read comments`) | `getJiraIssue` (ideas project) | idea-spar |
 | `ideas: create issue` | File a new idea, unlabelled | `createJiraIssue` (ideas project) | jira-story (idea mode, file) |
 | `wiki: get page by id` | Fetch a page by its id - never search | `getConfluencePage` | onboarding (profile/state docs), any skill reading a wiki-hosted kb |
 | `wiki: update page` | Full-replace or patch a page | update-page equivalent | onboarding (profile/state docs), session-log, kb-dream when `kb.kind: confluence` |
@@ -79,10 +80,12 @@ When a run is local, a machine with a shell may also have the service's own comm
 |---|---|---|
 | `tracker: search issues (JQL)` / `ideas: search issues (JQL)` | `twg jira workitem query --jql "<jql>" --limit <n> -o json --agent-fields @compact` | add `--fields <a,b,...>` when the skill needs fields beyond the compact set |
 | `tracker: get issue` / `ideas: get issue` | `twg jira workitem get <key> [<key> ...] -o json --agent-fields @compact` | batches keys in one call; add `--comments`, `--remote-links` or `--full` only when the step reads them |
+| `tracker: read comments` | `twg jira workitem comment query --issue-id <key>` | one issue at a time; `twg` has no cross-issue comment search |
 | `codehost: list merged pull requests` (`gh`) | `gh search prs --merged --involves @me --merged-at ">=<window start>" --json number,title,url,repository,closedAt` | read only; never a write from this verb |
 
 Rules:
 
+- **Comments are read per issue.** A JQL search that requests the `comment` field returns only the newest few comments per issue, truncated, with mentions stripped of the account id, so it never counts as a comment read. Use `tracker: read comments`.
 - **Reads only.** Every write verb (`create issue`, `add comment`, `wiki: update page`) stays on the connector, and so does `wiki: get page by id`, because the profile, state and kb documents it reads are written back in the same run and must round-trip through one backend.
 - **Resolved per machine, never assumed.** Onboarding step 4 probes for the CLI and records the result in `state.machines[<machine_id>].cli` (see `onboarding.md`). A machine without a shell, without the binary, or not signed in (every cloud session and routine, today) simply has no `cli` entry and uses the connector, with no `Signed out` and no note.
 - **Connector stays resolved.** The connector prefix in `tools.<category>` is still resolved and cached alongside, because writes need it and because it is the fallback.

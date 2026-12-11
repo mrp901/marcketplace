@@ -12,7 +12,11 @@ Then write `cursors.kb-dream` (`last_dream_at`, `last_full_dream_at` if full,
 not measure, with `last_health_values_at`); `customers_refreshed_at` when the customer step ran; drop `open_followups` if the shard still
 holds it, the escalation ledger is gone), its own `items` with this run's `dream:` tags (tags
 in briefing's `closed` pruned), `voice_verdicts`, `runs.kb-dream` (with `health`, when
-measured), all in its shard;
+measured), all in its shard. Drop every entry in its own `items` whose tag is in
+`briefing`'s `closed` map, not only this run's tags: an owner prunes on every write, and
+nothing else will (this shard once held 39 closed entries). Write the page as
+`../../../shared/state-schema.md` "Write discipline" says: a full-body replace, never edits
+mode, and a shard over the size guard is pruned first, not skipped;
 `voice.sample_counts` if the re-sample completed; `proposals` (main document) only for a
 60-day dismissal or a new proposal; `ideas` pruned of ideas no longer anywhere (monthly
 only).

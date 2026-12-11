@@ -88,12 +88,17 @@ a task rather than a question.
 
 ## Paging the chat searches (sources 5, 6 and 7)
 
-A search returns one page. Read further pages until a hit is older than `chat_since` or
-`budgets.action-sweep.chat_pages` (default 3) pages have been read, per search. If the cap
-is hit with hits on the last page still unread, do not advance
-`cursors.action-sweep.chat_since` past the unread range: leave it where it was and write "chat capped at N
-pages" in `runs.action-sweep.note`, so the next run retries them rather than losing them
-silently. A source that ran to its end advances as normal.
+Each search runs oldest-first from `chat_since` (Slack: `sort: timestamp`, `sort_dir:
+asc`), so every page read joins on to the cursor. Read pages until the search runs out or
+`budgets.action-sweep.chat_pages` (default 3) pages have been read. A search that ran out
+has covered up to this run's start; a capped one has covered up to the newest hit it
+read, and the rest is the next run's. `cursors.action-sweep.chat_since` moves to the
+least-advanced of the three, so a capped run still makes progress and nothing is
+skipped; write "chat capped at N pages, read to <date>" in `runs.action-sweep.note`.
+Never narrow the window to recent days to save pages: an unread range is still owed, and
+only the cursor says where reading starts. A connector that cannot sort ascending reads
+newest-first and, when capped, leaves `chat_since` where it was ("chat capped, cursor
+held"). Either way a capped search makes the run `partial`.
 
 ## Dedupe across every source
 

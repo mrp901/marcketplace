@@ -71,6 +71,21 @@ and a root `log.md` line under today's heading with a bold verb. `log.md` is app
 a change that makes an earlier line stale gets a `**Correction**` entry, never a rewrite
 in place - this applies to lines this same run wrote earlier today too.
 
+**The attended backlog.** Retyping a file is this run's job while it is under
+`kb.log_size_cap_kb.writers`: an index of 10 to 20 KB is written and read back, not
+deferred. Over that cap, on a connector that only replaces whole files, an unattended run
+does not retype it (in practice `Memory/index.md`, `Dreams/index.md` and
+`Voice/edits-ledger.md`; `log.md` is kept under the cap by rotation, `log-rotation.md`).
+It adds one `Deferred` row per file to "What I curated" with the count owed, and the work
+goes on the one attended-backlog line (`notification-shape.md`). Nothing about it is kept in
+state, because all of it can be found again: an owed index row is a note missing from its
+folder's `index.md` (pass 2), an owed ledger entry is a session note's `## Voice and tone
+feedback` dated after the ledger's newest entry, an unmarked ledger item has no
+`Promoted:`/`Proposed:` marker. An attended run with `kb.local_root` clears the backlog in
+this step by inserting the rows and markers in place with a local edit, never a retype, then
+reads each file back. A `settle` dispatch on the backlog line with no `kb.local_root`
+returns `partial` ("needs an attended dream") without trying a retype.
+
 **`log.md` line shape:** one line, not a paragraph - bold verb, path or link, what
 changed, a very concise why. Keep every fact an audit would need (path, direction of a
 move, old value of a corrected fact, the recycle path, whether a downstream write
