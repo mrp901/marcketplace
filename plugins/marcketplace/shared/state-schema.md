@@ -178,7 +178,7 @@ runs:
 
 cursors:
   briefing: {last_run_ts, last_seen: {<channel_id>: <ts>}}   # every channel briefing reads, feed channels included
-  action-sweep: {scanned_through, chat_since, jira_dm_channel, jira_dm_since}   # jira_dm_channel: the tracker app's DM channel id, discovered once; jira_dm_since: newest DM message read, moved only when the whole range was read; both optional, absent = discover / cold start
+  action-sweep: {scanned_through, chat_since, jira_dm_channel, jira_dm_since}   # jira_dm_channel: the tracker app's DM channel id, discovered once; jira_dm_since: end of the last fully read 7-day window of the DM, moved forward a window at a time; both optional, absent = discover / cold start
   idea-spar: {roadmap_checked_at}
   kb-dream: {last_dream_at, last_full_dream_at, last_registry_review_at, last_voice_review_at,
              last_health_values: {<signal key>: <number>},   # last health verdict's scored values, the next one's trend; a value a run did not measure is carried forward (30 days max)

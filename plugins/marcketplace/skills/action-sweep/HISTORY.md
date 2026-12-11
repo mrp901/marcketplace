@@ -14,8 +14,12 @@ every mention, so the DM is the cross-issue record.
   notices (watching, reported, transitions), a shape test; every mention is surfaced.
 - **Each row is a tag, then the existing steps apply.** Rejected: treating the notice as enough
   on its own; the comment is read to see whether the user has since addressed it.
-- **Cursor moves only on a full read.** A capped read keeps `jira_dm_since` and records
-  `partial`, the rule the chat cursors already follow.
+- **Windowed forward progress.** The channel read is newest-first inside its range. Reading
+  newest-first and advancing only on a full read stalls on a backlog (every run re-reads the same
+  newest pages, never the old ones). So the DM is read in 7-day windows from `jira_dm_since`,
+  oldest first; the cursor moves to the end of each complete window, and a window the page cap
+  stops is discarded and recorded `partial`. Rejected: advancing to the oldest message read (it
+  jumps over the unread range).
 - **Scope.** A mention notice is an explicit tag, so the scan's scope does not apply to it.
 
 ## 2026-12-11 skill-eval (red health): cursors that move, comments read per issue (1.16.0)

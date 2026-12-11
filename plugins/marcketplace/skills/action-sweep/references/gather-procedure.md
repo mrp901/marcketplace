@@ -100,24 +100,35 @@ in the run note when `chat` is unresolved.
    otherwise) for messages from the tracker's app in direct messages, and write the id to
    `jira_dm_channel`. Never guess an id; no unambiguous hit means "couldn't reach jira DM:
    channel not found" in the note, and the source is skipped this run.
-2. **Window.** `oldest` is `cursors.action-sweep.jira_dm_since`. Cold start (absent): the
-   existing `scanned_through` date, no earlier than 60 days ago, and say so in the note.
-3. **Read.** `chat: read channel` (Slack: `slack_read_channel`; newest first, `oldest` and
-   `latest` timestamps, `limit` 100, `response_format: concise`) up to
-   `budgets.action-sweep.chat_pages` pages. Use this verb, not search: a search returns the
-   app's messages with empty text. A `budgets.models.search`-tier subagent reads the
-   bodies (counted in `thread_reads` as one read per page) and returns only **mention
-   notices** as rows: issue key, comment id (`focusedCommentId` in the link), author,
-   timestamp, one-line snippet. A mention notice reads "<author> mentioned you in a comment
-   on a <type>". It reports every one and judges nothing. Its other notices ("commented on a
-   <type> you are watching / you reported", "transitioned ...") are not tags: it drops them,
-   which is a shape test, not a relevance call. An edited comment produces a second notice
-   with the same comment id: one row per comment id.
-4. **Cursor.** `jira_dm_since` moves to the newest message timestamp read only when the
-   whole range back to the old cursor was read. A read the page cap stopped early leaves it
-   where it was; process what was read, and write `partial` and how far reading got (the
-   oldest timestamp reached) in the note.
-5. **Skip what is held.** A row whose comment id is already in a `to-do` or board line's
+2. **Start.** `cursors.action-sweep.jira_dm_since`. Cold start (absent): the existing
+   `scanned_through` date, no earlier than 60 days ago, and say so in the note.
+3. **Windows, oldest first.** The channel read returns newest first inside whatever range
+   it is given, so walk forward in time. A window is `[jira_dm_since, jira_dm_since + 7 days]`,
+   with `latest` capped at now. Read it completely: `chat: read channel` (Slack:
+   `slack_read_channel`, `oldest` and `latest` timestamps, `limit` 100, `response_format:
+   concise`), paging within the window until it runs out. Use this verb, not search: a
+   search returns the app's messages with empty text. Then take the next window while
+   `budgets.action-sweep.chat_pages` pages (shared across all windows in the run) last. A
+   window the page cap stops mid-way does not count; its pages are discarded.
+4. **Rows.** A `budgets.models.search`-tier subagent reads each window's bodies (counted in
+   `thread_reads`, one read per page) and returns only **mention notices** as rows: issue
+   key, comment id (`focusedCommentId` in the link), author, timestamp, one-line snippet. A
+   mention notice reads "<author> mentioned you in a comment on a <type>". It reports every
+   one and judges nothing. Its other notices ("commented on a <type> you are watching / you
+   reported", "transitioned ...") are not tags: it drops them, a shape test, not a relevance
+   call. An edited comment produces a second notice with the same comment id: one row per
+   comment id, across windows too. Windows are processed oldest first, so earlier windows'
+   tags are handled before later ones, and every tag from a complete window is surfaced in
+   this same run (capped by `mention_issues`, see `mention-search-method.md`).
+5. **Cursor.** After each complete window, `jira_dm_since` moves to that window's `latest`,
+   or to the newest message timestamp read when the window reached now. A run that cannot
+   finish a window (page cap, an unreadable page, the `mention_issues` cap) keeps the cursor
+   at the previous complete window's end and records `partial` with how far it got (the
+   oldest and newest timestamps of the last window tried). Every run therefore advances by at
+   least what it completed, and an old backlog drains in order. A single window over
+   `chat_pages` pages can never complete: narrow that window to a day (still oldest first)
+   and note it.
+6. **Skip what is held.** A row whose comment id is already in a `to-do` or board line's
    `ref` (the link carries `focusedCommentId`) is dropped, so a re-read never duplicates.
 
 The remaining rows go to `mention-search-method.md` "The DM as the finder".

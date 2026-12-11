@@ -15,11 +15,11 @@ optional profile key (`chat.tracker_dm_channel_id`); absent keys mean discover a
 ### Added
 - **`action-sweep` source 8, the Jira app DM.** No tool the routine has searches comments
   across issues, but the tracker's chat app DMs the user a notice for every mention. The
-  sweep reads that DM (channel read, newest first, `oldest` at `jira_dm_since`, up to
-  `chat_pages` pages), a `search`-tier subagent returns only the mention notices as rows
+  sweep reads that DM in 7-day windows, oldest first (channel read bounded by `oldest` and
+  `latest`, up to `chat_pages` pages in all), a `search`-tier subagent returns only the mention notices as rows
   deduped by comment id, and each row is checked with the existing comment-read steps
   (`mention-search-method.md`); an unaddressed one is a `to-do`. The assignee/reporter/watcher
-  scope does not apply to these finds. The cursor moves only when the whole range was read.
+  scope does not apply to these finds. The cursor `jira_dm_since` moves to the end of each fully read window, so a backlog drains in order and a capped run still progresses.
 - **`chat: read channel`** verb in `tool-capabilities.md`, and a note that bot posts need
   bots included in search and come back with empty text there.
 

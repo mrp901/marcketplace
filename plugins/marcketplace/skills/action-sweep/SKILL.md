@@ -85,8 +85,8 @@ and `runs.action-sweep.status: quiet` and stop, with no thread read and no board
    actually read, never at a window picked for the run: this run's start time when every
    search under it ran to its end, else the newest point read oldest-first (`chat_since`:
    the newest hit read by the least-advanced chat search; `scanned_through`: the `updated`
-   of the last issue whose comments were fully read; `jira_dm_since`: the DM's newest message,
-   only if the whole range was read; see `references/gather-procedure.md` and
+   of the last issue whose comments were fully read; `jira_dm_since`: the end of the last fully
+   read DM window; see `references/gather-procedure.md` and
    `references/mention-search-method.md`), its own `sweep:` items (this run's
    added; `on_board: false` and `off_board_at` (now) on each to-do, and on any entry whose
    tag is in briefing's `off_board` (copying its time); entries pruned when the tag is in

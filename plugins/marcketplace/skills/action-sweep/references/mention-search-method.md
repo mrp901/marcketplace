@@ -73,8 +73,8 @@ it, so read the comment. If the id is not found (a deleted comment, a page that 
 reach it), say so in the note and keep the row as a to-do rather than drop it. One comment
 read per issue, however many rows it has, counted against
 `budgets.action-sweep.mention_issues` together with the issue scan; rows beyond the cap
-wait for the next run and make this one `partial` (the DM cursor is then held, per
-`gather-procedure.md`).
+wait for the next run and make this one `partial`; the DM cursor then stays at the end
+of the last window whose rows were all read (`gather-procedure.md`, source 8).
 
 **Scope.** The "deliberate scope" paragraph above governs the issue scan only. A mention
 notice is an explicit tag on any issue, so assignee, reporter and watcher scope does not
