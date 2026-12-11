@@ -8,8 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.17.0] - 2026-12-11
 
-`action-sweep` finds tracker tags from the tracker app's DM. No state migration: two new
-optional cursor keys (`cursors.action-sweep.jira_dm_channel`, `.jira_dm_since`) and one
+`action-sweep` finds tracker tags from the tracker app's DM. No state migration: three new
+optional cursor keys (`cursors.action-sweep.jira_dm_channel`, `.jira_dm_since`, `.jira_dm_window_days`) and one
 optional profile key (`chat.tracker_dm_channel_id`); absent keys mean discover and cold-start.
 
 ### Added
@@ -19,7 +19,7 @@ optional profile key (`chat.tracker_dm_channel_id`); absent keys mean discover a
   `latest`, up to `chat_pages` pages in all), a `search`-tier subagent returns only the mention notices as rows
   deduped by comment id, and each row is checked with the existing comment-read steps
   (`mention-search-method.md`); an unaddressed one is a `to-do`. The assignee/reporter/watcher
-  scope does not apply to these finds. The cursor `jira_dm_since` moves to the end of each fully read window, so a backlog drains in order and a capped run still progresses.
+  scope does not apply to these finds. The cursor `jira_dm_since` moves to the end of each fully read window, so a backlog drains in order and a capped run still progresses (the window drops to one day after a capped read). Tag finds dedupe by comment id only.
 - **`chat: read channel`** verb in `tool-capabilities.md`, and a note that bot posts need
   bots included in search and come back with empty text there.
 

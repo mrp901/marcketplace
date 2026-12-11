@@ -100,36 +100,58 @@ in the run note when `chat` is unresolved.
    otherwise) for messages from the tracker's app in direct messages, and write the id to
    `jira_dm_channel`. Never guess an id; no unambiguous hit means "couldn't reach jira DM:
    channel not found" in the note, and the source is skipped this run.
-2. **Start.** `cursors.action-sweep.jira_dm_since`. Cold start (absent): the existing
-   `scanned_through` date, no earlier than 60 days ago, and say so in the note.
+2. **Start and window size.** Start at `cursors.action-sweep.jira_dm_since`. Cold start
+   (absent): the existing `scanned_through` date, no earlier than 60 days ago, and say so in
+   the note. Decide the window size before reading: `cursors.action-sweep.jira_dm_window_days`
+   (default 7, absent reads as 7).
 3. **Windows, oldest first.** The channel read returns newest first inside whatever range
-   it is given, so walk forward in time. A window is `[jira_dm_since, jira_dm_since + 7 days]`,
-   with `latest` capped at now. Read it completely: `chat: read channel` (Slack:
-   `slack_read_channel`, `oldest` and `latest` timestamps, `limit` 100, `response_format:
-   concise`), paging within the window until it runs out. Use this verb, not search: a
-   search returns the app's messages with empty text. Then take the next window while
-   `budgets.action-sweep.chat_pages` pages (shared across all windows in the run) last. A
-   window the page cap stops mid-way does not count; its pages are discarded.
-4. **Rows.** A `budgets.models.search`-tier subagent reads each window's bodies (counted in
-   `thread_reads`, one read per page) and returns only **mention notices** as rows: issue
-   key, comment id (`focusedCommentId` in the link), author, timestamp, one-line snippet. A
-   mention notice reads "<author> mentioned you in a comment on a <type>". It reports every
-   one and judges nothing. Its other notices ("commented on a <type> you are watching / you
-   reported", "transitioned ...") are not tags: it drops them, a shape test, not a relevance
-   call. An edited comment produces a second notice with the same comment id: one row per
-   comment id, across windows too. Windows are processed oldest first, so earlier windows'
-   tags are handled before later ones, and every tag from a complete window is surfaced in
-   this same run (capped by `mention_issues`, see `mention-search-method.md`).
-5. **Cursor.** After each complete window, `jira_dm_since` moves to that window's `latest`,
-   or to the newest message timestamp read when the window reached now. A run that cannot
-   finish a window (page cap, an unreadable page, the `mention_issues` cap) keeps the cursor
-   at the previous complete window's end and records `partial` with how far it got (the
-   oldest and newest timestamps of the last window tried). Every run therefore advances by at
-   least what it completed, and an old backlog drains in order. A single window over
-   `chat_pages` pages can never complete: narrow that window to a day (still oldest first)
-   and note it.
-6. **Skip what is held.** A row whose comment id is already in a `to-do` or board line's
-   `ref` (the link carries `focusedCommentId`) is dropped, so a re-read never duplicates.
+   it is given, so walk forward in time. A window is `(jira_dm_since, jira_dm_since +
+   window_days]`: `oldest` exclusive, `latest` inclusive and capped at now, so a message
+   exactly on a boundary is neither skipped nor read twice (where the connector's `oldest`
+   is inclusive, drop a message whose timestamp equals it). Read it completely: `chat: read
+   channel` (Slack: `slack_read_channel`, `oldest` and `latest` timestamps, `limit` 100,
+   `response_format: concise`), paging within the window until it runs out. Use this verb,
+   not search: a search returns the app's messages with empty text. DM page reads are bounded
+   by `budgets.action-sweep.chat_pages` (shared across all windows in the run) and do not
+   count against `thread_reads`. Then take the next window while pages last.
+   A window that hits the page cap is discarded this run: the cursor is held at the previous
+   complete window's end, `jira_dm_window_days` is set to 1 for the next run, and the run is
+   `partial`. A window that completes resets `jira_dm_window_days` to 7. If even a one-day
+   window overflows `chat_pages` x 100 messages, hold the cursor, record `partial` naming
+   that date, and say in the note: "jira DM: <date> exceeds <chat_pages> pages; raise
+   `budgets.action-sweep.chat_pages`" (the owner's change; the sweep never raises it).
+4. **Rows: the extractor returns every notice.** A `budgets.models.search`-tier subagent
+   reads each page's bodies and returns **every** notice it sees as a row, dropping nothing:
+   `kind` (`mention-comment`, `mention-description`, `comment-watching`, `comment-reported`,
+   `transition`, `other`), the notice's verbatim first line, issue key, comment id when
+   present (`focusedCommentId` in the link), author, timestamp, one-line snippet. This skill
+   (worker tier) keeps the mention kinds and drops the rest:
+   - `mention-comment` ("<author> mentioned you in a comment on a <type>"): a tag, keyed by
+     comment id. An edited comment produces a second notice with the same comment id: one
+     row per comment id, across windows too.
+   - `mention-description` (a mention in an issue's description; no `focusedCommentId`): a
+     tag, keyed by issue key plus the notice timestamp, with no comment id. Its `ref` is the
+     notice's own chat permalink. See `mention-search-method.md` for how it is checked.
+   - `comment-watching`, `comment-reported`, `transition`: not tags, dropped here.
+   - `other` (a wording not recognised): listed in the run note (verbatim first line, count),
+     never silently dropped.
+   Windows are processed oldest first, so earlier windows' tags are handled before later
+   ones, and every tag from a complete window is surfaced in this same run (capped by
+   `mention_issues`, see `mention-search-method.md`).
+5. **Cursor.** After each complete window, `jira_dm_since` moves to that window's `latest`.
+   The window that reaches now moves it to the newest message timestamp read; if that window
+   holds no messages the cursor stays where it is (never set to now), so a late-arriving
+   notice is not skipped. A run that cannot finish a window (page cap, an unreadable page,
+   the `mention_issues` reserve) keeps the cursor at the previous complete window's end and
+   records `partial` with how far it got (the oldest and newest timestamps of the last
+   window tried). Every run advances by at least what it completed, and an old backlog
+   drains in order.
+6. **Skip what is held, by comment id only.** A tag to-do or board line from a DM find has,
+   as its `ref`, the comment permalink carrying `focusedCommentId` (a `mention-description`
+   row: the notice's chat permalink), so the next run can match it. A row whose comment id
+   (or, for a description mention, notice permalink) is already in a `to-do` or board
+   line's `ref` is dropped, so a re-read never duplicates. A pre-1.17 item whose `ref` is a
+   bare issue link carries no comment id and never suppresses a DM row.
 
 The remaining rows go to `mention-search-method.md` "The DM as the finder".
 
@@ -155,7 +177,9 @@ held"). Either way a capped search makes the run `partial`.
 
 One find can surface through several sources (a meeting commitment that is also a chat
 promise, a mention inside a thread already waiting on the user). Dedupe by permalink or
-ticket key against this run's other finds and against every tag in `state.items`, so a
+ticket key (**exception: a tracker tag, from the issue scan or the DM, dedupes by comment id
+only, never by ticket key**: one issue can hold several tags, and an item whose `ref` is a
+bare issue link never suppresses one) against this run's other finds and against every tag in `state.items`, so a
 find already on the board, or already kept off it as a to-do (`on_board: false`), whoever put
 it there, is never posted twice. When two sources
 describe one find, keep the one with the most concrete action.

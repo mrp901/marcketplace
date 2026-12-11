@@ -8,9 +8,9 @@ description: "Use when the scheduled action-sweep routine fires, when the user a
 Periodic action-item sweep across chat, tracker and meetings, ending in one For you line per find a tick can act
 on (a plain to-do stays off the board) and, only on a fresh per-item tick, a draft; and only on a second tick,
 new tracker work. Two hard stops are load-bearing, not defaults to relax over time: this skill never guesses
-which routing tier a candidate belongs in, and it never writes to the tracker without this run's explicit go-
-ahead on that specific item. A third joins them: it never sends anything. Resolve profile, state and tools per
-`../../shared/onboarding.md` before doing anything else.
+which routing tier a candidate belongs in, and it never writes to the tracker without this run's explicit
+go-ahead on that specific item. A third joins them: it never sends anything. Resolve profile, state and tools
+per `../../shared/onboarding.md` before doing anything else.
 
 ## Needs
 
@@ -31,7 +31,7 @@ ahead on that specific item. A third joins them: it never sends anything. Resolv
   read, write), `notetaker` (list meetings, transcript; skipped when `notetaker.service` is
   `none`).
 - State: `cursors.action-sweep` (`scanned_through`, `chat_since`, `jira_dm_since`,
-  `jira_dm_channel`, `tick_effects_backfilled`), `items` (dedupe against every shard's; its
+  `jira_dm_window_days`, `jira_dm_channel`, `tick_effects_backfilled`), `items` (dedupe against every shard's; its
   own `sweep:` entries), briefing's `closed` and `off_board`, `action-list`'s `settled`,
   `runs.action-sweep` (`cursors`, `runs` and its `sweep:` items in its shard).
 - Writes lines tagged `sweep:` in For you, each ending with its tick effect.
@@ -63,8 +63,8 @@ and `runs.action-sweep.status: quiet` and stop, with no thread read and no board
    canvases, tracker mentions (and the Jira app DM), assigned tickets, meeting action items, and since
    `chat_since` the user's own commitments, threads waiting on the user, and unanswered
    mentions. A failure in one never blocks the others.
-3. **Dedupe** every find by permalink or ticket key against `state.items` (any tag, any
-   owner) and against this run's other finds. A find already on the board is dropped.
+3. **Dedupe** every find by permalink or ticket key (a tracker tag: comment id only) against
+   `state.items` (any tag, any owner) and against this run's other finds. A find already on the board is dropped.
 4. **One concrete action per find.** Route each per `references/sizing-and-routing.md`:
    `chat-reply` (reply-draft), `ticket-reply`, `ticket-minor`, `meeting-followup`
    (this skill's own modes), or `to-do` (the user's own list). A new-ticket candidate
