@@ -56,6 +56,7 @@ chat:
   tracker_feed_channels:    # channels where an automation posts tracker events; briefing cross-checks them
     work_started:           # channel id, or none; claims that work started on an issue
     fix_version:            # channel id, or none; claims that an issue's fix version was set or changed
+  tracker_dm_channel_id:    # optional: the DM channel where the tracker's chat app notifies the user of mentions; absent = action-sweep discovers it once
 
 calendar:
   day_window: "00:00-23:59 local"
@@ -184,6 +185,7 @@ budgets:
 | `chat.team_url` | briefing, kb-dream | discover (parsed from surface URL) | |
 | `chat.tracker_feed_channels.work_started` | briefing | ask | identity-shaped: never defaulted. A channel id, or `none` if the install has no such feed |
 | `chat.tracker_feed_channels.fix_version` | briefing | ask | same as `work_started` |
+| `chat.tracker_dm_channel_id` | action-sweep | discover (search with bots included, cached in `cursors.action-sweep.jira_dm_channel`) | optional; identity-shaped, so never defaulted or guessed. Absent means discover |
 | `calendar.day_window` | briefing | default | |
 | `briefing.stale_after_business_days` | briefing | default | 5; `0` disables expiry. Mon-Fri in `org.timezone`, public holidays not excluded |
 | `briefing.expected_runs` | briefing | default | one entry per scheduled skill; a skill missing from the map is never called overdue |

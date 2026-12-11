@@ -1,5 +1,27 @@
 # action-sweep - design rationale (for editors; not loaded at runtime)
 
+## 2026-12-11 the tracker app DM as a finder for tags (1.17.0)
+
+No tool the routine has searches comments across issues: the connector reads one issue's
+comments, a search asking for the comment field returns only the newest few, and full-text
+comment search is banned (`mention-search-method.md`). Tags on issues outside the
+assignee/reporter/watcher scan were invisible. The tracker's chat app DMs the user a notice for
+every mention, so the DM is the cross-issue record.
+
+- **Read the channel, not search.** Search hides bot posts unless bots are included, and the
+  app's text comes back empty even then; only a channel read returns the body.
+- **The subagent returns rows and judges nothing.** It drops only notices that are not mention
+  notices (watching, reported, transitions), a shape test; every mention is surfaced.
+- **Each row is a tag, then the existing steps apply.** Rejected: treating the notice as enough
+  on its own; the comment is read to see whether the user has since addressed it.
+- **Windowed forward progress.** The channel read is newest-first inside its range. Reading
+  newest-first and advancing only on a full read stalls on a backlog (every run re-reads the same
+  newest pages, never the old ones). So the DM is read in 7-day windows from `jira_dm_since`,
+  oldest first; the cursor moves to the end of each complete window, and a window the page cap
+  stops is discarded and recorded `partial`. Rejected: advancing to the oldest message read (it
+  jumps over the unread range).
+- **Scope.** A mention notice is an explicit tag, so the scan's scope does not apply to it.
+
 ## 2026-12-11 skill-eval (red health): cursors that move, comments read per issue (1.16.0)
 
 Three red checks (29 Nov, 6 and 11 Dec): `chat_since` stuck at 28 Oct for 44 days, the Jira

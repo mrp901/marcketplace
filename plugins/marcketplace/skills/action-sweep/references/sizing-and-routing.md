@@ -39,7 +39,7 @@ option group can only ever resolve to one tier, chosen by the user.
 
 One find, one action. A find that could be two things (a reply owed that also needs a
 ticket) is posted as the more concrete one, and the draft names the other. A tracker tag
-is the exception: always `to-do`, even when it implies a ticket; its `items` text says so.
+is the exception: always `to-do`, even when it implies a ticket; its `items` text says so. Its `ref` is the comment permalink carrying `focusedCommentId`, never a bare issue link: tags dedupe by comment id only.
 
 ## Modifications (shape B) never route through this table
 

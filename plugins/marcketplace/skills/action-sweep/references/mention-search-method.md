@@ -54,4 +54,44 @@ Use this method instead, every run:
 **Deliberate scope, not an accident:** only tags on issues the user is assignee or
 reporter on and still watches surface. Watched-only issues are out, and so is an
 assigned or reported issue the user has unwatched - an unwatch is a deliberate opt-out.
-A tag outside that scope never surfaces; don't quietly widen the search to catch it.
+A tag outside that scope never surfaces (issue scan only; DM finds: see below); don't quietly widen the search to catch it.
+
+## The DM as the finder (gather source 8)
+
+No tool the routine has searches comments across issues, so the scan above only sees the
+assigned/reported/watched issues it can list. The tracker app's DM to the user closes the
+gap: it carries one notice per mention, on any issue. Each mention row kept by
+`gather-procedure.md` source 8 (a `mention-comment` or `mention-description` notice) is a tag
+by itself, because the tracker only sends that notice for a mention of the user. No
+full-text search is involved, so the warning at the top does not apply.
+
+For a `mention-comment` row, apply steps 2 to 4 above: read that issue's comments
+(`listJiraIssueComments`, html), find the tagged comment by id, decide whether the user has
+since specifically addressed it, and group by issue. An unaddressed tag is a `to-do`. A
+comment whose whole text is a bare "cc" or "fyi" is dropped as in step 2; the snippet is not
+enough to decide it, so read the comment. If the id is not found (a deleted comment, a page
+that did not reach it), say so in the note and keep the row as a to-do rather than drop it.
+
+For a `mention-description` row there is no comment to find. Step 3 adapts: the tag is
+addressed when the user replied in a comment on that issue after the notice timestamp (read
+the issue's comments, and its description or changelog if the reply is unclear); otherwise
+it is unaddressed and a `to-do`. When in doubt, treat it as unaddressed.
+
+**Reads and budget.** One comment read per issue, however many rows it has. At least half of
+`budgets.action-sweep.mention_issues` (rounded up) is reserved for DM rows; the issue scan
+gets the rest. DM rows beyond the reserve wait for the next run and make this one `partial`;
+the DM cursor then stays at the end of the last window whose rows were all read
+(`gather-procedure.md`, source 8).
+
+**Ref.** A DM-found tag's `to-do` or board line carries as its `ref` the comment permalink
+with `focusedCommentId` (a description mention: the notice's chat permalink), never a bare
+issue link, so the next run's skip has something to match.
+
+**Scope.** The "deliberate scope" paragraph above governs the issue scan only. A mention
+notice is an explicit tag on any issue, so assignee, reporter and watcher scope does not
+apply to a DM find, and surfacing one is not quiet widening. The plain notices ("commented on
+a ... you are watching / you reported") are not tags and are ignored.
+
+**Dedupe.** Tags, from the DM and from the issue scan alike, dedupe by comment id only,
+never by ticket key: a DM find and an issue-scan find for the same comment id are one find
+(keep one), and two tags on one issue stay two finds.

@@ -19,21 +19,21 @@ as it would have read, and `action-list` picks it up. Two of the finds above (26
 -4) were to-dos:
 
 ```
-sweep:260922-2  on_board: false  to-do: answer Tomasz on FLT-514 - should the same-weekday comparison include cancelled loads? (he tagged you) · https://northwindlogistics.atlassian.net/browse/FLT-514
+sweep:260922-2  on_board: false  to-do: answer Tomasz on FLT-514 - should the same-weekday comparison include cancelled loads? (he tagged you) · https://northwindlogistics.atlassian.net/browse/FLT-514?focusedCommentId=10231#comment-10231
 sweep:260922-4  on_board: false  to-do: send Tomasz the Q4 capacity figures by Friday (you said so in #planning) · https://northwindlogistics.slack.com/archives/CEXAMPLEPLAN001/p1758600002000200
 ```
 
 Keep the evidence in the text (who tagged, what was promised and to whom, where): it is what
 `action-list`'s "I owe" section reads. The briefing message names the new ones in one line.
 
-A tracker tag is a to-do, even when it reads as a status update. Tomasz tags the user
+A tracker tag is a to-do, even when it reads as a status update; its ref is the comment permalink (`focusedCommentId`), never a bare issue link. Tomasz tags the user
 while walking FLT-212's ACs ("AC2: rows are clickable BUT only one carrier opens when
 there are several..."), with no question mark:
 
 ```
 bad:  (nothing kept - "mentions the user only in passing, no ask")
 bad:  - [ ] (sweep:260922-7) 🎫 draft a reply on FLT-212: Tomasz walked through the ACs
-good: sweep:260922-7  on_board: false  to-do: Tomasz tagged you on FLT-212's ACs - AC2's clickable rows only open one carrier when there are several · https://northwindlogistics.atlassian.net/browse/FLT-212
+good: sweep:260922-7  on_board: false  to-do: Tomasz tagged you on FLT-212's ACs - AC2's clickable rows only open one carrier when there are several · https://northwindlogistics.atlassian.net/browse/FLT-212?focusedCommentId=10377#comment-10377
 ```
 
 Only a comment that is nothing but a bare cc or fyi is dropped:
