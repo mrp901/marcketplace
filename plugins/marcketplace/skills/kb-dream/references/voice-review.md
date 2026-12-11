@@ -11,7 +11,12 @@ trigger and record it.
 
 1. **Read the ledger.** One read of `Voice/edits-ledger.md`. Nothing new since the last
    dream and no item left un-acted (no `Promoted:`/`Proposed:` marker) means one Flags line
-   and stop. Read the register notes only when there is a candidate to place.
+   and stop. Read the register notes only when there is a candidate to place. A ledger this
+   run cannot write back (over `kb.log_size_cap_kb.writers` on a whole-file connector) also
+   stops here: no register edit and no singleton line, because without its marker the item
+   is promoted or proposed again next run. Its unmarked count goes on the attended backlog
+   (`dream-note-format.md`), and the next attended run does steps 2 to 5, editing the ledger
+   in place.
 2. **Group items into patterns** - the same kind of change, judged from the `Rule`, `Said`
    or Before/After text, not from identical wording. Count the distinct dated entries a
    pattern appears in; two items in one entry count once.
@@ -55,8 +60,8 @@ month's first.
    an edited one also becomes a ledger entry (Part A then promotes it).
 4. **Unattended run: don't calibrate.** Run step 3 only, leave `last_voice_review_at`
    where it is, and write "Voice re-sample: due since <date>, needs an attended dream" in
-   Flags. Once it has been due 7 days, surface one `dream:` line asking the user to say
-   "dream" in a session; never repeat it while that line is open.
+   Flags. Once it has been due 7 days, it goes on the attended backlog line
+   (`notification-shape.md`), never a `dream:` line of its own.
 
 ## Human-verified is untouchable
 

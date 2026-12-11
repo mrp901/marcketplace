@@ -92,7 +92,7 @@ Every line a skill writes to For you or Ideas ends with ` · tick → <effect>`,
 | `sweep-push` | the hub's fresh second-tick line | `tick → files the ticket in <tracker>` or `tick → posts the comment in <tracker>`, whichever the line names |
 | `kb-doc` | `pr:` (hub-written lines only) | `tick → writes a note into the knowledge base` |
 | `summarise` | `pr:` (hub-written lines only) | `tick → writes a summary note into the knowledge base` |
-| `kb-maintenance` | `dream:` | `tick → kb-dream applies the fix`. A fold proposal: `tick → marks the fold accepted (nothing is edited)`. A suppression lift: `tick → marks the lift accepted (the router lifts it next run)` |
+| `kb-maintenance` | `dream:` | `tick → kb-dream applies the fix`. A fold proposal: `tick → marks the fold accepted (nothing is edited)`. A suppression lift: `tick → marks the lift accepted (the router lifts it next run)`. The attended-backlog line: `tick → kb-dream clears it at the next attended dream` |
 | `running-behind`, `feed-mismatch` | `rb:`, `feed:` | `tick → investigates and reports (read only)` |
 | `term` | `term:` | `tick → adds it to the glossary` |
 | `idea-decision` (an option line) | `<key>/d…` | `tick → records your choice; siblings close` |

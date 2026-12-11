@@ -299,6 +299,14 @@ a tracker label on an idea.
   connectors expose a version number on read; carry it into the write call so the
   connector itself can reject a write that landed on a version other than the one just
   read.
+- **Write a state or shard page with a full-body replace, never with edits.** A state or
+  shard page is one YAML code block with no addressable nodes, so a granular `edits` call
+  (Confluence `updateConfluenceContent` with `edits`) cannot find anything to anchor to and
+  fails (`granular_edit_unresolved`, HTTP 422); a run that then sees an empty outline and
+  gives up leaves its state unwritten. Write the whole body: body format markdown, the
+  `snapshotToken` from this run's read, and a `versionMessage` naming the run. If the write
+  returns `snapshot_stale`, re-read and reapply this run's changes once. A shard over the
+  size guard is pruned first, then written; it is never skipped.
 - **Retry once on conflict.** A version conflict means someone else wrote in between:
   re-read, reapply this run's own changes on top of the new version, write once more. A
   second conflict is not retried again; log the failure in `runs.<skill>.note` and stop.
@@ -369,6 +377,7 @@ the board has nothing to race and runs as normal.
 | 1.13.0 | 1.14.0 | No state change. Two renames are aliases, not migrations: `customer.reseller` becomes `customer.via` and any `kb.kind` beginning `obsidian_` is read as `obsidian_typed`; the old spellings stay readable everywhere and nothing in state is rewritten. `briefing` writes `installed_version` 1.14.0 |
 | 1.14.0 | 1.15.0 | No state migration. `items.<tag>.question` is a new optional field (written by `idea-spar`'s Next watch for each option; an option without it reads as before and decide mode reports `partial`); `action-list`'s `settled` may now hold on-board `sweep:` tags, which older versions read as before. `briefing` writes `installed_version` 1.15.0 |
 | 1.15.0 | 1.15.1 | No state change (a CI check that plugin changes bump the version). `briefing` writes `installed_version` 1.15.1 |
+| 1.15.1 | 1.16.0 | No state migration. `budgets.action-sweep.mention_issues` is a new optional key (default 25). `cursors.action-sweep.chat_since` and `scanned_through` now advance to how far reading got, so an existing stale value simply starts catching up; `runs.action-sweep.status` may now be `partial` on a coverage hole. `kb-dream` writes `runs.kb-dream.status: partial` when an owed write did not land, and reads `cursors.kb-dream.last_registry_review_at` on its own 30-day clock; an older version ignores both and keeps every key. `briefing` writes `installed_version` 1.16.0 |
 
 A migration is always **additive**: it may add a new key with its default value, or
 reshape a key it explicitly names, but it never deletes a key it does not understand.

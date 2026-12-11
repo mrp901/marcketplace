@@ -49,7 +49,10 @@ concerns, each bullet an item with its `Said:` quote (or Before/After where the 
 them) and the note as source. Never write it as a memory entry: memory steers nothing,
 and the ledger is what the voice review promotes from. Skip a bullet already in the ledger
 (a session that recorded its pairs there directly). A bullet that is also a process rule
-(who to tag, where a page goes) is split: the voice half to the ledger, the rest here.
+(who to tag, where a page goes) is split: the voice half to the ledger, the rest here. When
+this run cannot write the ledger (`dream-note-format.md`, "The attended backlog"), the
+session note stays the record: name it in Flags and count it on the backlog line, never a
+`dream:` line of its own asking the user to add it.
 
 ## Writing the memory entry (auto-apply zone)
 
@@ -82,8 +85,8 @@ Rules, carried from the source pattern:
 4. **Source attribution.** Every entry names the session note it came from.
 
 `fold_status` starts `none`. It becomes `proposed` the moment `fold-proposals.md`'s pass
-drafts a proposal against it, and `not_needed` if the settled correction turns out to be
-purely factual with no skill output it constrains. `applied` is set only once real state
+drafts a proposal against it, and `not_needed` once `fold-proposals.md`'s sweep finds no
+skill output it constrains (a fact, a decision, most preferences). `applied` is set only once real state
 shows the proposed edit already landed in the target skill's own file - this skill still
 never writes that edit itself; see `fold-proposals.md`.
 

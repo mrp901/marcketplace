@@ -62,8 +62,8 @@ state read and write, two local scripts. The scheduled dream is a cloud routine 
    round or planned time (the clock's `14:04:37`, not `14:10`). Read `kb.conventions_file`
    and the live `kb.types_registry` and `kb.people_file` - never assert a type or a name
    pair from a cached snapshot. Determine mode: incremental unless the user asked for
-   "full dream" or this is the first fire of the calendar month (checked against
-   `state.cursors.kb-dream.last_full_dream_at`); the argument `health` means health-only.
+   "full dream" or this is the first fire of the calendar month, unattended or not
+   (checked against `state.cursors.kb-dream.last_full_dream_at`); `health`: health-only.
 2. **Read the recent past.** `kb.paths.log` newest first (what's already corrected, don't
    re-flag); session notes since the last dream, especially their Open threads and
    Proposed follow-ups; a count-only check of any pending-session backlog, one per
@@ -81,15 +81,14 @@ state read and write, two local scripts. The scheduled dream is a cloud routine 
 5. **Draft fold proposals** for settled corrections, per `references/fold-proposals.md`.
    Never applied, only proposed.
 6. **Run the link pass** over every note this run changed, per `references/link-pass.md`.
-7. **Voice and registry.** Every non-quiet run: ledger promotion, per
-   `references/voice-review.md` Part A - unattended, knowledge-base reads only. Whenever
-   `last_voice_review_at` is 30+ days old, whatever the mode: the re-sample, Part B (it
-   needs an attended run, so an unattended one flags it and retries next dream). On a full
-   monthly-first-fire dream, also `references/registry-review.md`.
+7. **Voice and registry.** Every non-quiet run: ledger promotion, `references/voice-review.md`
+   Part A (unattended, knowledge-base reads only). `last_voice_review_at` 30+ days old, any
+   mode: the re-sample, Part B (attended only; an unattended run flags it, retries next dream).
+   `last_registry_review_at` 30+ days old, any run: `references/registry-review.md`.
 8. **Reap transient drafts**, per `references/draft-reaping.md`.
 8a. **Refresh customer notes**, per `references/customer-notes.md`; not on a health-only run.
 9. **Write the dream note** per `references/dream-note-format.md`, then the maintenance
-   contract (index/log lines) it describes.
+   contract it describes (index/log lines; the attended backlog for files too large to retype).
 10. **Health verdict**, per `references/kb-health.md`: measure, score, record one line
     (`runs.kb-dream.health`, Flags). Also on a quiet pass; never a board line.
 11. **Board and run record**, per `references/notification-shape.md`: settle this skill's
@@ -141,10 +140,11 @@ irreversible write outside the knowledge base, so never `needs_confirmation`.
   board or record a run claiming it exists. Three runs write no dream note by design: a
   quiet run (records `status: quiet`), a health-only run, and a pass that read the
   knowledge base and found nothing to curate or surface, which writes one `log.md` line
-  and records `status: done`.
-- **A full-replace write must hit the file you meant, and be undoable.** Write by name where
-  the connector can (into the target's folder, by filename, replacing on conflict); else use an
-  item id only once reading that id returns the same text this run read by path. Never
-  full-replace a file this run hasn't read; keep the read until it reads back right, or restore.
-- If there's no write path to the knowledge base at all, still curate-read and put the
-  findings in `runs.kb-dream.note`; a read-only dream still reports, never nothing.
+  and records `status: ok`.
+- **A full-replace write must hit the file you meant, and be undoable.** Take folder and item
+  ids from by-path listings (`kb.remote.path_prefix`, then the folder), never a name search
+  (it returns recycle copies). Write by name into the target's folder, replacing on conflict; else by an
+  item id only once reading it returns the text this run read by path. Never full-replace a
+  file this run hasn't read; keep the read until it reads back right, or restore.
+- No write path, or an owed dream note, memory entry or log line that did not land: still
+  curate-read and report, as `status: partial` (never `ok`), note led `not written: <what> - <why>`.

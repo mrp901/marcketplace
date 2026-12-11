@@ -1,7 +1,11 @@
 # The monthly registry review
 
-Runs on the first full-mode dream of a calendar month (see `SKILL.md`'s mode rule), or on
-request. Reads `state.tally`, `state.outcomes`, `state.suppressions`,
+Runs whenever `state.cursors.kb-dream.last_registry_review_at` is 30 or more days old, on
+any non-quiet run, incremental or full, attended or not (not on a health-only run), and
+on request. It reads and
+writes state only, never a knowledge-base file, so nothing about a run's access is a reason
+to skip it, and a run that misses it is picked up by the next one, not next month's full
+dream. Reads `state.tally`, `state.outcomes`, `state.suppressions`,
 `state.patterns_blocked` (all four in `proactive-router`'s shard, read by id) and
 `state.proposals` - all written by `proactive-router`, none of them by this skill - and
 produces a compact summary plus at most three proposals.

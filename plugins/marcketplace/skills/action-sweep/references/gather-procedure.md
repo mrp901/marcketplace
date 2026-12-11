@@ -60,8 +60,8 @@ discipline as every other source.
 
 ## 5. Commitments the user made in chat (since `chat_since`)
 
-`chat: search messages` with `from:me after:<chat_since>` (the form is documented in
-`../../../shared/tool-capabilities.md`), paged per "Paging the chat searches" below. The
+`chat: search messages` with `from:me`, `after` set to `chat_since` as a Unix timestamp
+(see "Paging the chat searches"; forms in `../../../shared/tool-capabilities.md`), paged per "Paging the chat searches" below. The
 subagent reads each hit and returns every first-person statement about future action,
 quoted with its permalink. This skill then keeps only promises with a concrete object:
 "I'll send the figures Friday", "leave the rollback with me", "I'll raise a ticket for
@@ -71,7 +71,7 @@ it is itself a ticket to raise (`ticket-minor`/`ticket-reply`) or a reply owed
 
 ## 6. Threads waiting on the user (since `chat_since`)
 
-`chat: search messages` with `with:me is:thread after:<chat_since>`. The extractor returns
+`chat: search messages` with `with:me is:thread`, `after` set to `chat_since`. The extractor returns
 each thread's last speaker, last message and the user's last reply, quoted; this skill
 then keeps only threads
 where someone other than the user spoke last and the last message asks the user
@@ -80,7 +80,7 @@ something, or answers a question the user asked and now awaits their reply. Rout
 
 ## 7. Unanswered mentions (since `chat_since`)
 
-`chat: search messages` for the user's own mention, `after:<chat_since>`. The extractor
+`chat: search messages` for the user's own mention, `after` set to `chat_since`. The extractor
 returns every mention with its text and any reply or reaction from the user; this skill
 then keeps only mentions the user has neither replied to nor reacted to. A bare "cc" mention with no ask
 is dropped, not listed. Routes to `chat-reply`, or `to-do` when the mention hands the user
@@ -88,12 +88,21 @@ a task rather than a question.
 
 ## Paging the chat searches (sources 5, 6 and 7)
 
-A search returns one page. Read further pages until a hit is older than `chat_since` or
-`budgets.action-sweep.chat_pages` (default 3) pages have been read, per search. If the cap
-is hit with hits on the last page still unread, do not advance
-`cursors.action-sweep.chat_since` past the unread range: leave it where it was and write "chat capped at N
-pages" in `runs.action-sweep.note`, so the next run retries them rather than losing them
-silently. A source that ran to its end advances as normal.
+Each search runs oldest-first from `chat_since` (Slack: `sort: timestamp`, `sort_dir:
+asc`) and takes the cursor in the tool's own `after` parameter as a Unix timestamp, which
+is inclusive, never as `after:<date>` in the query text (a date is a whole day, so it
+cannot say where inside a day reading stopped). Drop any hit whose timestamp equals the
+cursor: it was already read. Every page read joins on to the cursor. Read pages until the search runs out or
+`budgets.action-sweep.chat_pages` (default 3) pages have been read. A search that ran out
+has covered up to this run's start; a capped one has covered up to the newest hit it
+read, and the rest is the next run's. `cursors.action-sweep.chat_since` moves to the
+newest hit timestamp read, taking the minimum across the three searches (the
+least-advanced), so a busy day cannot hold the cursor and no day is skipped; write "chat
+capped at N pages, read to <date>" in `runs.action-sweep.note`.
+Never narrow the window to recent days to save pages: an unread range is still owed, and
+only the cursor says where reading starts. A connector that cannot sort ascending reads
+newest-first and, when capped, leaves `chat_since` where it was ("chat capped, cursor
+held"). Either way a capped search makes the run `partial`.
 
 ## Dedupe across every source
 

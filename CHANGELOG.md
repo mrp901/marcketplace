@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-11
+
+`kb-dream` and `action-sweep` answer their red health checks. No state migration: one new
+optional budget key (`budgets.action-sweep.mention_issues`, default 25); every cursor and
+run key keeps its name.
+
+### Changed
+- **`kb-dream` takes folder ids from a path listing,** `kb.remote.path_prefix` then the
+  folder, never a name search, which returned the skill's own recycle copies and left three
+  cloud runs read-only.
+- **`kb-dream` reports `partial` when an owed write did not land** (dream note, memory entry
+  or log line), led `not written: <what> - <why>`; a quiet pass records `ok`, not `done`.
+- **One attended-backlog line.** Files over the writers' cap (index rows, voice ledger,
+  the voice re-sample once due 7 days) share one `dream:` line, posted once; its tick effect
+  is `tick → kb-dream clears it at the next attended dream`. Nothing is kept in state. A
+  `settle` on it re-counts what is owed from the vault: `done` when nothing is, else
+  `partial` with the counts.
+- **Registry review runs on its own 30-day clock,** any mode, attended or not, as the voice
+  re-sample did from 1.4.0. A full dream may fire unattended.
+- **Fold sweep.** Each non-quiet incremental run reads up to five older memory entries at
+  `fold_status: none` and proposes a fold or settles them `not_needed`.
+- **`action-sweep` reads chats oldest-first** from `chat_since`, so a capped run still
+  advances the cursor (to the least-advanced of the three searches) instead of holding it
+  and re-reading the newest pages. A connector that cannot sort ascending keeps the hold.
+- **`action-sweep` reads each issue's comments on their own** (`listJiraIssueComments`, html,
+  account id from `data-user-id`), paging issues oldest-first up to `mention_issues`,
+  instead of the newest-few, truncated comments a JQL search embeds.
+- **`action-sweep` records `partial`** when a cursor stopped short of the run start or a
+  source could not be reached, and a line saying a ticket lacks something names the ticket's
+  `updated` time; `targeted` mode re-checks the ticket before drafting.
+- **`shared/surface-protocol.md`** lists the attended-backlog tick effect under
+  `kb-maintenance`.
+- **`shared/tool-capabilities.md`** no longer says `getJiraIssue` returns comments (it
+  returns a count). New verb `tracker: read comments` (`listJiraIssueComments`; `twg jira
+  workitem comment query --issue-id <key>`, per issue); `responseContentFormat` is `markdown`
+  or `html`, not `adf`.
+- **`shared/state-schema.md` state write rule.** A state or shard page is written with a
+  full-body replace (markdown, this run's `snapshotToken`, a `versionMessage`), never in
+  `edits` mode, which has no node to anchor to (a cloud `kb-dream` run failed on 11 Dec with
+  `granular_edit_unresolved`); `snapshot_stale` re-reads and reapplies once; an oversized
+  shard is pruned first, never skipped. `kb-dream`'s state-write lists the prune of its own
+  `items` tags in `closed` as a step.
+
 ## [1.15.1] - 2026-11-26
 
 ### Added

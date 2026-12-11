@@ -16,6 +16,17 @@ run is written to memory and left `fold_status: none`; it becomes a candidate on
 that gets re-corrected within a day should never turn into a skill-file edit proposal for
 the wrong version of the fact.
 
+An incremental run reads only the session notes since the last dream, so nothing brings an
+older entry back for that next look. Each non-quiet run (not a health-only run) therefore
+lists `kb.paths.memory` (one listing read) and reads up to five entries still at
+`fold_status: none` that predate this run's `last_dream_at`, oldest first, within the read budget. A correction whose
+governing skill can be named goes on to the steps below. Anything else - a fact, a
+decision, a preference no skill's output turns on - is set to `not_needed` in place, with
+`generated` moved per the provenance rule, and one Curated row in the dream note per entry
+changed (the memory entry's name and the one-line reason), so a wrong call can be found
+and reversed. An entry whose own body says it waits on the
+user (an open question, an unanswered ask) stays `none` and is named in Flags as waiting.
+
 ## Identifying the governing skill
 
 For each candidate, name the skill whose output that correction constrains - the skill
