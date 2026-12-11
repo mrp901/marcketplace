@@ -66,7 +66,7 @@ and no "couldn't reach" note, and onboarding never fast-fails or asks on it. A o
 | `with:me is:thread after:<date>` | Threads the user is a participant in; action-sweep keeps only those where someone else spoke last | action-sweep |
 | `@<user> after:<date>` (the user's own mention) | Messages that mention the user; action-sweep keeps only those with no reply or reaction from the user | action-sweep |
 
-Every form is bounded by a cursor date and returns permalinks, which is what `state.items` dedupes on. Thread bodies are never pulled into the calling skill's context; a `search`-tier subagent reads them and returns a short structured answer, per `token-discipline.md`.
+Every form is bounded by a cursor and returns permalinks, which is what `state.items` dedupes on. Where the tool has a separate `after` parameter taking a Unix timestamp (inclusive), action-sweep passes the cursor there rather than as `after:<date>` in the query. Thread bodies are never pulled into the calling skill's context; a `search`-tier subagent reads them and returns a short structured answer, per `token-discipline.md`.
 
 ## Resolution rule
 

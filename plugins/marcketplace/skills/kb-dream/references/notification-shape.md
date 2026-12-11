@@ -64,7 +64,9 @@ No post, no webhook. Write `state.runs.kb-dream`:
 ```yaml
 kb-dream:
   last_run_at: 2026-09-22T02:05:00+10:00
-  status: ok            # quiet on a genuinely quiet run; partial when an owed write did not land
+  status: ok            # quiet on a genuinely quiet run
+                        # partial only when an owed dream note, memory entry or log line
+                        # did not land (a deferred index row does not count)
   note: "curated 4, surfaced 3 · flags: 1 stale name pair · closed since last dream: 2 done by you, 1 by me"
   ref: Dreams/2026-09-22-dream.md
   health: {tag: amber, why: "unmarked voice-ledger items 5, run the voice review", at: 2026-09-22T02:05:00+10:00}

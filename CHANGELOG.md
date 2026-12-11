@@ -20,7 +20,9 @@ run key keeps its name.
   or log line), led `not written: <what> - <why>`; a quiet pass records `ok`, not `done`.
 - **One attended-backlog line.** Files over the writers' cap (index rows, voice ledger,
   the voice re-sample once due 7 days) share one `dream:` line, posted once; its tick effect
-  is `tick → kb-dream clears it at the next attended dream`. Nothing is kept in state.
+  is `tick → kb-dream clears it at the next attended dream`. Nothing is kept in state. A
+  `settle` on it re-counts what is owed from the vault: `done` when nothing is, else
+  `partial` with the counts.
 - **Registry review runs on its own 30-day clock,** any mode, attended or not, as the voice
   re-sample did from 1.4.0. A full dream may fire unattended.
 - **Fold sweep.** Each non-quiet incremental run reads up to five older memory entries at

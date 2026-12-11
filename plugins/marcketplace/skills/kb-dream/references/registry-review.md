@@ -1,7 +1,8 @@
 # The monthly registry review
 
 Runs whenever `state.cursors.kb-dream.last_registry_review_at` is 30 or more days old, on
-any non-quiet run, incremental or full, attended or not, and on request. It reads and
+any non-quiet run, incremental or full, attended or not (not on a health-only run), and
+on request. It reads and
 writes state only, never a knowledge-base file, so nothing about a run's access is a reason
 to skip it, and a run that misses it is picked up by the next one, not next month's full
 dream. Reads `state.tally`, `state.outcomes`, `state.suppressions`,

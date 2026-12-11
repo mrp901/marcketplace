@@ -83,8 +83,10 @@ folder's `index.md` (pass 2), an owed ledger entry is a session note's `## Voice
 feedback` dated after the ledger's newest entry, an unmarked ledger item has no
 `Promoted:`/`Proposed:` marker. An attended run with `kb.local_root` clears the backlog in
 this step by inserting the rows and markers in place with a local edit, never a retype, then
-reads each file back. A `settle` dispatch on the backlog line with no `kb.local_root`
-returns `partial` ("needs an attended dream") without trying a retype.
+reads each file back. A `settle` dispatch on the backlog line first re-counts what is
+owed from the vault through the connector listing (the same sizes and marker counts); if
+nothing is owed it returns `done` (report_line: the backlog is already clear), else, with
+no `kb.local_root`, `partial` with the counts ("needs an attended dream"), never a retype.
 
 **`log.md` line shape:** one line, not a paragraph - bold verb, path or link, what
 changed, a very concise why. Keep every fact an audit would need (path, direction of a
