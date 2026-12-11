@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-11
+
+`action-sweep` finds tracker tags from the tracker app's DM. No state migration: two new
+optional cursor keys (`cursors.action-sweep.jira_dm_channel`, `.jira_dm_since`) and one
+optional profile key (`chat.tracker_dm_channel_id`); absent keys mean discover and cold-start.
+
+### Added
+- **`action-sweep` source 8, the Jira app DM.** No tool the routine has searches comments
+  across issues, but the tracker's chat app DMs the user a notice for every mention. The
+  sweep reads that DM (channel read, newest first, `oldest` at `jira_dm_since`, up to
+  `chat_pages` pages), a `search`-tier subagent returns only the mention notices as rows
+  deduped by comment id, and each row is checked with the existing comment-read steps
+  (`mention-search-method.md`); an unaddressed one is a `to-do`. The assignee/reporter/watcher
+  scope does not apply to these finds. The cursor moves only when the whole range was read.
+- **`chat: read channel`** verb in `tool-capabilities.md`, and a note that bot posts need
+  bots included in search and come back with empty text there.
+
 ## [1.16.0] - 2026-12-11
 
 `kb-dream` and `action-sweep` answer their red health checks. No state migration: one new

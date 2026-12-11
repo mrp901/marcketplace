@@ -178,7 +178,7 @@ runs:
 
 cursors:
   briefing: {last_run_ts, last_seen: {<channel_id>: <ts>}}   # every channel briefing reads, feed channels included
-  action-sweep: {scanned_through, chat_since}
+  action-sweep: {scanned_through, chat_since, jira_dm_channel, jira_dm_since}   # jira_dm_channel: the tracker app's DM channel id, discovered once; jira_dm_since: newest DM message read, moved only when the whole range was read; both optional, absent = discover / cold start
   idea-spar: {roadmap_checked_at}
   kb-dream: {last_dream_at, last_full_dream_at, last_registry_review_at, last_voice_review_at,
              last_health_values: {<signal key>: <number>},   # last health verdict's scored values, the next one's trend; a value a run did not measure is carried forward (30 days max)
@@ -378,6 +378,7 @@ the board has nothing to race and runs as normal.
 | 1.14.0 | 1.15.0 | No state migration. `items.<tag>.question` is a new optional field (written by `idea-spar`'s Next watch for each option; an option without it reads as before and decide mode reports `partial`); `action-list`'s `settled` may now hold on-board `sweep:` tags, which older versions read as before. `briefing` writes `installed_version` 1.15.0 |
 | 1.15.0 | 1.15.1 | No state change (a CI check that plugin changes bump the version). `briefing` writes `installed_version` 1.15.1 |
 | 1.15.1 | 1.16.0 | No state migration. `budgets.action-sweep.mention_issues` is a new optional key (default 25). `cursors.action-sweep.chat_since` and `scanned_through` now advance to how far reading got, so an existing stale value simply starts catching up; `runs.action-sweep.status` may now be `partial` on a coverage hole. `kb-dream` writes `runs.kb-dream.status: partial` when an owed write did not land, and reads `cursors.kb-dream.last_registry_review_at` on its own 30-day clock; an older version ignores both and keeps every key. `briefing` writes `installed_version` 1.16.0 |
+| 1.16.0 | 1.17.0 | No state migration. `cursors.action-sweep.jira_dm_channel` and `.jira_dm_since` and the profile key `chat.tracker_dm_channel_id` are new and optional: absent means discover the DM channel and cold-start the read (`scanned_through`, at most 60 days back). An older version ignores them and keeps every key. `briefing` writes `installed_version` 1.17.0 |
 
 A migration is always **additive**: it may add a new key with its default value, or
 reshape a key it explicitly names, but it never deletes a key it does not understand.

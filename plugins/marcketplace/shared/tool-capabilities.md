@@ -11,6 +11,7 @@ The starting set below is not exhaustive on its own; it is extended with every v
 | `chat: read canvas` | Read the surface's current content and section addressing | `slack_read_canvas` | briefing, proactive-router, idea-spar, kb-dream, action-sweep, skill-health-check, action-list |
 | `chat: update canvas` | Write one batch of operations against a surface addressing snapshot | `slack_update_canvas` | briefing, proactive-router, idea-spar, kb-dream, action-sweep, skill-health-check |
 | `chat: search messages` | Search DMs and channel history; see the search forms below | `slack_search_public_and_private` | briefing, action-sweep, action-list, idea-spar (prior-statement sweep) |
+| `chat: read channel` | Read one channel's or DM's history, newest first, bounded by `oldest` and `latest` timestamps, up to 100 messages a page | `slack_read_channel` | action-sweep (Jira app DM) |
 | `chat: read thread` | Fetch one specific thread or message by its permalink, when a reference already names it | `slack_read_thread`, `slack_get_permalink` | reply-draft, session-log (capture), action-sweep, action-list |
 | `chat: search users` | Resolve a name to a user id when not already known | `slack_search_users` | briefing |
 | `chat: send message` | Post directly to a channel - the `chat_message` notify fallback | `slack_send_message` | briefing, kb-dream, notify fallback (any skill) |
@@ -65,6 +66,8 @@ and no "couldn't reach" note, and onboarding never fast-fails or asks on it. A o
 | `from:me after:<date>` | The user's own messages since the date; action-sweep reads these for first-person commitments ("I'll send", "I'll check", "leave it with me") | action-sweep |
 | `with:me is:thread after:<date>` | Threads the user is a participant in; action-sweep keeps only those where someone else spoke last | action-sweep |
 | `@<user> after:<date>` (the user's own mention) | Messages that mention the user; action-sweep keeps only those with no reply or reaction from the user | action-sweep |
+
+A bot's posts (an app's DM notices, say) are hidden from search unless the call includes bots (Slack: `include_bots: true`), and even then their text comes back empty: the content is only in the message read with `chat: read channel`. Find the channel with the search, read it with the channel verb.
 
 Every form is bounded by a cursor and returns permalinks, which is what `state.items` dedupes on. Where the tool has a separate `after` parameter taking a Unix timestamp (inclusive), action-sweep passes the cursor there rather than as `after:<date>` in the query. Thread bodies are never pulled into the calling skill's context; a `search`-tier subagent reads them and returns a short structured answer, per `token-discipline.md`.
 

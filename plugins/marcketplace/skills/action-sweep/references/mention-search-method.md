@@ -55,3 +55,31 @@ Use this method instead, every run:
 reporter on and still watches surface. Watched-only issues are out, and so is an
 assigned or reported issue the user has unwatched - an unwatch is a deliberate opt-out.
 A tag outside that scope never surfaces; don't quietly widen the search to catch it.
+
+## The DM as the finder (gather source 8)
+
+No tool the routine has searches comments across issues, so the scan above only sees the
+assigned/reported/watched issues it can list. The tracker app's DM to the user closes the
+gap: it carries one notice per mention, on any issue. Each deduped row from
+`gather-procedure.md` source 8 (issue key, comment id, author, snippet) is a tag by itself,
+because the tracker only sends that notice for a mention of the user. No full-text search is
+involved, so the warning at the top does not apply.
+
+For each row, apply steps 2 to 4 above: read that issue's comments (`listJiraIssueComments`,
+html), find the tagged comment by id, decide whether the user has since specifically
+addressed it, and group by issue. An unaddressed tag is a `to-do`. A comment whose whole
+text is a bare "cc" or "fyi" is dropped as in step 2; the snippet is not enough to decide
+it, so read the comment. If the id is not found (a deleted comment, a page that did not
+reach it), say so in the note and keep the row as a to-do rather than drop it. One comment
+read per issue, however many rows it has, counted against
+`budgets.action-sweep.mention_issues` together with the issue scan; rows beyond the cap
+wait for the next run and make this one `partial` (the DM cursor is then held, per
+`gather-procedure.md`).
+
+**Scope.** The "deliberate scope" paragraph above governs the issue scan only. A mention
+notice is an explicit tag on any issue, so assignee, reporter and watcher scope does not
+apply to a DM find, and surfacing one is not quiet widening. The plain notices ("commented on
+a ... you are watching / you reported") are not tags and are ignored.
+
+**Dedupe.** A DM find and an issue-scan find for the same comment id are one find; keep
+one. The shared dedupe in `gather-procedure.md` then applies.

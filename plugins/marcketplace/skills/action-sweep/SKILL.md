@@ -5,12 +5,11 @@ description: "Use when the scheduled action-sweep routine fires, when the user a
 
 # Action Sweep
 
-Periodic action-item sweep across chat, tracker and meetings, ending in one For you line
-per find a tick can act on (a plain to-do stays off the board) and, only on a fresh
-per-item tick, a draft; and only on a second tick, new tracker work. Two hard stops are load-bearing, not defaults to relax over time: this skill
-never guesses which routing tier a candidate belongs in, and it never writes to the
-tracker without this run's explicit go-ahead on that specific item. A third joins them:
-it never sends anything. Resolve profile, state and tools per
+Periodic action-item sweep across chat, tracker and meetings, ending in one For you line per find a tick can act
+on (a plain to-do stays off the board) and, only on a fresh per-item tick, a draft; and only on a second tick,
+new tracker work. Two hard stops are load-bearing, not defaults to relax over time: this skill never guesses
+which routing tier a candidate belongs in, and it never writes to the tracker without this run's explicit go-
+ahead on that specific item. A third joins them: it never sends anything. Resolve profile, state and tools per
 `../../shared/onboarding.md` before doing anything else.
 
 ## Needs
@@ -22,19 +21,19 @@ it never sends anything. Resolve profile, state and tools per
   `ideas.area_value`, `kb.name`, `kb.kind`, `kb.conventions_file`, `kb.types_registry`,
   `kb.link_style`, `kb.frontmatter_required`, `kb.paths.drafts`, `kb.paths.log`,
   `notetaker.service` (none skips the source), `notetaker.lookback_days`, `surface.id`,
-  `surface.url`, `budgets.action-sweep`
+  `surface.url`, `chat.tracker_dm_channel_id` (optional), `budgets.action-sweep`
   (`canvas_guard`, `cold_start_days`, `targeted_search_per_todo`, and `thread_reads`,
   optional, default 6, `chat_pages`, optional, default 3, and `mention_issues`, optional,
   default 25), `budgets.models.search`, `budgets.models.worker`.
-- Tools: `chat` (search messages, read thread; `read canvas`/`update canvas` in sweep mode
+- Tools: `chat` (search messages, read thread, read channel; `read canvas`/`update canvas` in sweep mode
   only, never from a handler mode), `tracker` (search issues by JQL, get issue and its
   comments, create issue, add comment; the last two only in `push` mode), `kb` (search,
   read, write), `notetaker` (list meetings, transcript; skipped when `notetaker.service` is
   `none`).
-- State: `cursors.action-sweep` (`scanned_through`, `chat_since`, `tick_effects_backfilled`),
-  `items` (dedupe against every shard's; its own `sweep:` entries), briefing's `closed` and
-  `off_board`, `action-list`'s `settled`, `runs.action-sweep` (`cursors`, `runs` and its
-  `sweep:` items in its shard).
+- State: `cursors.action-sweep` (`scanned_through`, `chat_since`, `jira_dm_since`,
+  `jira_dm_channel`, `tick_effects_backfilled`), `items` (dedupe against every shard's; its
+  own `sweep:` entries), briefing's `closed` and `off_board`, `action-list`'s `settled`,
+  `runs.action-sweep` (`cursors`, `runs` and its `sweep:` items in its shard).
 - Writes lines tagged `sweep:` in For you, each ending with its tick effect.
 
 ## Budget
@@ -60,8 +59,8 @@ and `runs.action-sweep.status: quiet` and stop, with no thread read and no board
 1. **Cursors.** `state.cursors.action-sweep.scanned_through` (tracker mentions) and
    `.chat_since` (the three chat sources). Either absent: cold start, default to
    `budgets.action-sweep.cold_start_days` and say so in `runs.action-sweep.note`.
-2. **Gather**, in parallel, all seven sources per `references/gather-procedure.md`: chat
-   canvases, tracker mentions, assigned tickets, meeting action items, and since
+2. **Gather**, in parallel, all eight sources per `references/gather-procedure.md`: chat
+   canvases, tracker mentions (and the Jira app DM), assigned tickets, meeting action items, and since
    `chat_since` the user's own commitments, threads waiting on the user, and unanswered
    mentions. A failure in one never blocks the others.
 3. **Dedupe** every find by permalink or ticket key against `state.items` (any tag, any
@@ -86,8 +85,9 @@ and `runs.action-sweep.status: quiet` and stop, with no thread read and no board
    actually read, never at a window picked for the run: this run's start time when every
    search under it ran to its end, else the newest point read oldest-first (`chat_since`:
    the newest hit read by the least-advanced chat search; `scanned_through`: the `updated`
-   of the last issue whose comments were fully read; see `references/gather-procedure.md`
-   and `references/mention-search-method.md`), its own `sweep:` items (this run's
+   of the last issue whose comments were fully read; `jira_dm_since`: the DM's newest message,
+   only if the whole range was read; see `references/gather-procedure.md` and
+   `references/mention-search-method.md`), its own `sweep:` items (this run's
    added; `on_board: false` and `off_board_at` (now) on each to-do, and on any entry whose
    tag is in briefing's `off_board` (copying its time); entries pruned when the tag is in
    briefing's `closed`, an off-board entry's tag is in `action-list`'s `settled`, or

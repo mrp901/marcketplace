@@ -1,6 +1,6 @@
 # Gather procedure
 
-Run all seven sources independently; a failure in one never blocks the others. Record
+Run all eight sources independently; a failure in one never blocks the others. Record
 that source as "couldn't reach X" in `runs.action-sweep.note` and move on, same fail-fast
 principle as `briefing`. Every thread, transcript or canvas body is read by a
 `budgets.models.search`-tier subagent that returns a short structured answer (what is
@@ -85,6 +85,42 @@ returns every mention with its text and any reply or reaction from the user; thi
 then keeps only mentions the user has neither replied to nor reacted to. A bare "cc" mention with no ask
 is dropped, not listed. Routes to `chat-reply`, or `to-do` when the mention hands the user
 a task rather than a question.
+
+## 8. Jira app DM (since `jira_dm_since`)
+
+The tracker's chat app DMs the user a notice for every mention, which is the one
+cross-issue record of tags the tracker connector cannot search (`mention-search-method.md`
+says how a find is then checked). Read it as a source of its own: it never replaces source 2,
+and a failure here or there never blocks the other. Skip it with a one-word "jira DM: none"
+in the run note when `chat` is unresolved.
+
+1. **Channel.** `profile.chat.tracker_dm_channel_id` when present. Else
+   `state.cursors.action-sweep.jira_dm_channel`. Else discover it once: `chat: search
+   messages` with bots included (Slack: `include_bots: true`; bot posts are hidden
+   otherwise) for messages from the tracker's app in direct messages, and write the id to
+   `jira_dm_channel`. Never guess an id; no unambiguous hit means "couldn't reach jira DM:
+   channel not found" in the note, and the source is skipped this run.
+2. **Window.** `oldest` is `cursors.action-sweep.jira_dm_since`. Cold start (absent): the
+   existing `scanned_through` date, no earlier than 60 days ago, and say so in the note.
+3. **Read.** `chat: read channel` (Slack: `slack_read_channel`; newest first, `oldest` and
+   `latest` timestamps, `limit` 100, `response_format: concise`) up to
+   `budgets.action-sweep.chat_pages` pages. Use this verb, not search: a search returns the
+   app's messages with empty text. A `budgets.models.search`-tier subagent reads the
+   bodies (counted in `thread_reads` as one read per page) and returns only **mention
+   notices** as rows: issue key, comment id (`focusedCommentId` in the link), author,
+   timestamp, one-line snippet. A mention notice reads "<author> mentioned you in a comment
+   on a <type>". It reports every one and judges nothing. Its other notices ("commented on a
+   <type> you are watching / you reported", "transitioned ...") are not tags: it drops them,
+   which is a shape test, not a relevance call. An edited comment produces a second notice
+   with the same comment id: one row per comment id.
+4. **Cursor.** `jira_dm_since` moves to the newest message timestamp read only when the
+   whole range back to the old cursor was read. A read the page cap stopped early leaves it
+   where it was; process what was read, and write `partial` and how far reading got (the
+   oldest timestamp reached) in the note.
+5. **Skip what is held.** A row whose comment id is already in a `to-do` or board line's
+   `ref` (the link carries `focusedCommentId`) is dropped, so a re-read never duplicates.
+
+The remaining rows go to `mention-search-method.md` "The DM as the finder".
 
 ## Paging the chat searches (sources 5, 6 and 7)
 
