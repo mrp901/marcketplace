@@ -60,6 +60,17 @@ inferred, no capture". Never invent navigation, tabs or features the product doe
 An earlier wireframe drew a navigation rail that didn't exist and marked a shipped feature
 as out of scope, both contradicted by captures one folder away; this rule is why.
 
+Where the captures show the screen already has a part for the job (its own table, its own
+chip), every option reuses that part rather than drawing a new one. Add nothing decorative:
+no icons, status dots, coloured rules, or invented columns and labels the product doesn't
+have. An earlier prototype was rejected for adding exactly these over a page that already
+had a table.
+
+**Recorded decisions stand.** Where the kb records a decision on this screen by the user or
+their leadership, every option keeps it unless a later recorded decision overrode it. A
+conflict the sketch can't settle becomes a note naming both decisions and their dates, never
+a silent change.
+
 ## Two renderings
 
 - **In a session: ASCII, inline**, built from the ASCII forms above, options side by side

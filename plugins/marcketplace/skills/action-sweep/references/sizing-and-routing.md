@@ -46,3 +46,10 @@ is the exception: always `to-do`, even when it implies a ticket; its `items` tex
 A modification (new information for an existing item, not a new one) always becomes a
 non-destructive comment on its source ticket - see `ticket-draft-formats.md`, "Ground
 rules". It carries no tier and is never a candidate for the sizing question above.
+
+## A push the harness blocks
+
+`push` writes from the session that was dispatched, never from a subagent. If the harness's
+permission check refuses the tracker write, return `blocked` with the draft path in
+`artefacts` and stop: never try another tool or route, and never add a permission rule. The
+draft is already the exact text the user can paste.

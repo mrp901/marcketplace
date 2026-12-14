@@ -62,6 +62,11 @@ block for the sketch, light and dark themes, readable at phone width). Republish
 same page when the user asks for a revision in the same session, so the link they already
 shared stays good. Record the link in `state.ideas.<key>.pack_ref` when the idea has a key.
 
+A republish is live at once to everyone the page is already shared with, which can be the
+whole organisation even when the user believes it private. Before republishing, check who
+can see the page; if anyone beyond the user can, finish the review round first or ask. Say
+who can see it when you return the link.
+
 **`page` unresolved:** write the same content as Markdown to
 `<profile.kb.paths.research>/<key>-pack.md` (frontmatter per
 `../../../shared/kb-conventions.md`, `status: draft`, no `verified`, `generated.by:
