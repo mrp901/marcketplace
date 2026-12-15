@@ -70,7 +70,7 @@ Six sections, in this order; drop any that are genuinely empty rather than paddi
 
 ## How it went
 
-- **Landed:** <answer> · **Time:** <answer> · **Friction:** <answer(s), or none>
+- **Rating:** <n or band>/10 · **Went well:** <answer(s)> · **Went less well:** <answer(s), or none>
 - **Skills run:** <plugin skills invoked this session, or none>
 - **Said:** "<the user's free text, verbatim>"
 ```
@@ -91,7 +91,9 @@ figure, a missing step) is a Correction, not tone.
 **How it went** is the user's own rating of the session, from the eval in
 `session-eval.md`, never Claude's. It is present only when the user answered; an
 unattended run or a dismissed question leaves it out, so a missing section means "not
-asked", never "fine". The **Said** bullet appears only when they typed something.
+asked", never "fine". The **Said** bullet appears only when they typed something. Notes
+written before 1.18.0 carry a `**Landed:** · **Time:** · **Friction:**` line instead; they
+stay as written (`session-eval.md`, "Older notes").
 
 ## When the session changed an existing note
 

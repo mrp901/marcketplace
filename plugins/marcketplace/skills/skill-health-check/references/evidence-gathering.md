@@ -88,15 +88,17 @@ roster. Those reads count against `budgets.skill-health-check.kb_reads`; past th
 take the newest notes first and say how many were left unread.
 
 - **Attribution.** A rating counts for or against a skill only when it is the sole skill
-  under **Skills run**, or the **Friction** or **Said** text names it. Otherwise cite it as
-  context, not evidence.
-- **Negative:** `Landed: partly` or `no`, or `Time: took too long` or `not worth it`.
-  **Positive:** `Landed: yes, fully` with `Time` faster or about right and Friction `none`.
-  `Landed: mostly` is neutral. `other` is context unless the Said text is plainly negative.
-- **Friction alone is never negative.** It says where the cost was, not that the session
-  failed: a skill that asks questions by design will collect `too many questions` on good
-  sessions. Cite it in the evidence bullet; a Friction option recurring on one skill's
-  rated sessions is an amber at most, never a red on its own.
+  under **Skills run**, or the **Went well**, **Went less well** (older notes: **Friction**)
+  or **Said** text names it. Otherwise cite it as context, not evidence.
+- **Negative:** `Rating` 6 or lower (bands `5-6` and `1-4` included). **Positive:** `Rating`
+  9 or 10 (band `9-10`) with Went less well `none`. 7-8 is neutral. `other` is context
+  unless the Said text is plainly negative. Notes written before 1.18.0 carry Landed, Time
+  and Friction instead: score those by the "Older notes" rules in `session-eval.md`.
+- **Went less well (older notes: Friction) alone is never negative.** It says where the
+  cost was, not that the session failed: a skill that asks questions by design will collect
+  `too many questions` on good sessions. Cite it in the evidence bullet; an option recurring
+  on one skill's rated sessions is an amber at most, never a red on its own. **Went well** is
+  context for a positive, never a score on its own.
 - **Quote the Said line** in the evidence bullet when there is one: it is the user's own
   words, the strongest evidence this skill can cite.
 

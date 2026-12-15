@@ -34,7 +34,8 @@ PATTERNS = {
     ),
     "friction": re.compile(
         r"\b(again|every time|keep forgetting|same as before|carried forward)\b"
-        r"|\*\*Friction:\*\*\s*(?!none\b)\w",
+        r"|\*\*(?:Friction|Went less well):\*\*\s*(?!none\b)\w"
+        r"|\*\*Rating:\*\*\s*(?:[1-6](?:-\d+)?|other)\b",
         re.IGNORECASE,
     ),
 }

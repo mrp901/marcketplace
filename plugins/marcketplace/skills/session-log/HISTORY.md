@@ -1,5 +1,17 @@
 # session-log - design rationale (for editors; not loaded at runtime)
 
+## 2026-12-15 rating, went well, went less well (1.18.0)
+
+The user asked for the eval to be a 1-10 rating plus what went well and what went less well,
+each with suggestions and free text. Landed and Time were two coarse readings of one verdict;
+a single rating is quicker to give and finer to read, and "what went well" was never asked, so
+the notes held only the cost side. The question tool caps options at four, so the rating is
+offered as four bands with a typed number recorded exactly; the bands are cut at the reading
+thresholds (6 or lower negative, 7-8 neutral, 9-10 positive), so a band pick never straddles
+a verdict. Went less well keeps Friction's options verbatim, so a friction pattern spanning
+old and new notes still matches as text. Notes written before the change are not rewritten:
+readers score them by their old rules, which `session-eval.md` keeps under "Older notes".
+
 ## 2026-11-18 the user's own verdict (Unreleased)
 
 The user asked whether a session note records how they felt the session went: its quality,

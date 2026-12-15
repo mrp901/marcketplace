@@ -2,8 +2,8 @@
 
 The one place the user rates a session themselves. Every other signal the plugin reads
 (corrections, edits, ticks, outcomes) is behaviour the user left behind; this is their direct
-verdict on whether the session landed and was worth the time, captured while they still
-remember it. skill-health-check reads it as evidence
+verdict on the session - a 1-10 rating, what went well and what went less well - captured
+while they still remember it. skill-health-check reads it as evidence
 (`../../skill-health-check/references/evidence-gathering.md`, "Session evals") and kb-dream
 reads it for recurring friction (`../../kb-dream/references/signal-extraction.md`).
 
@@ -22,24 +22,40 @@ interactive question tool, never as a markdown list. It should take under 15 sec
 
 ## The questions
 
-| Header | Question | Options (single-select unless noted) |
+| Header | Question | Options |
 |---|---|---|
-| Landed | Did this session get you what you came for? | Yes, fully · Mostly · Partly · No |
-| Time | Was it worth the time it took? | Faster than doing it myself · About right · Took too long · Not worth it |
-| Friction | Where did it cost you? (multi-select) | None · Too many questions · Rework or wrong assumption · Slow tools or retries |
+| Rating | How would you rate this session, 1 to 10 (10 is best)? | 9-10 · 7-8 · 5-6 · 1-4 |
+| Went well | What went well? (multi-select) | Right first time · Saved me time · Good calls without asking · Nothing stood out |
+| Less well | What went less well? (multi-select) | None · Too many questions · Rework or wrong assumption · Slow tools or retries |
 
-Don't mark any option as recommended: the user rates, the skill doesn't lead.
+The tool caps options at four, so Rating offers bands; the Rating question's own text says an
+exact number can be typed in its free-text option. An empty multi-select may not submit,
+which is why each multi-select has a "nothing" option. Don't mark any option as recommended:
+the user rates, the skill doesn't lead.
 
-**Free text.** The tool's built-in free-text option replaces a pick rather than adding to
-one. A question answered that way is recorded as `other` (`**Landed:** other`) and the text
-goes, verbatim, in **Said**, prefixed with the question's header when more than one question
-was answered in free text (`Landed: "..."`). Never map free text onto an option label.
+**Free text.** Both "went" questions invite it: the suggestions are there to save typing, not
+to limit the answer. Whatever text comes back - a typed free-text answer, or a note added to a
+pick - goes, verbatim, in **Said**, prefixed with the question's header when more than one
+question carried text (`Less well: "..."`). Never map free text onto an option label. A typed
+answer to a "went" question is recorded as `other` alongside any picks; a typed Rating is
+recorded as the number when it is a whole number from 1 to 10, otherwise as `other`.
 
 ## Recording
 
-The note's `## How it went` section, shape in `note-template.md`. Use the option labels as
-given, lower-case, so a reader can match them as text: `**Landed:** mostly · **Time:**
-took too long · **Friction:** rework or wrong assumption, slow tools or retries`.
+The note's `## How it went` section, shape in `note-template.md`. Rating is `<n>/10` for a
+typed number or the band as picked (`7-8/10`); the "went" answers use the option labels as
+given, lower-case, so a reader can match them as text: `**Rating:** 7-8/10 · **Went well:**
+saved me time · **Went less well:** too many questions, other`.
+
+**Reading a rating.** 9-10 is positive, 7-8 neutral, 6 or lower (the 5-6 and 1-4 bands
+included) negative. **Went less well** is where the cost was, not a verdict: it never makes a
+session negative on its own, exactly as Friction never did.
+
+**Older notes** (before 1.18.0) carry `**Landed:** · **Time:** · **Friction:**` instead.
+They stay as written, are never rewritten to the new shape, and readers score them by the
+rules they were written under: `Landed: partly`/`no` or `Time: took too long`/`not worth
+it` negative; `Landed: yes, fully` with `Time` faster or about right and Friction `none`
+positive; `mostly` neutral; Friction is the old **Went less well**.
 
 **Skills run** lists the plugin skills actually invoked in the session (by skill name, from
 the conversation), so a rating can be attributed. It never lists session-log itself, which
@@ -47,7 +63,7 @@ runs every eval and would make every rating ambiguous. A session that ran none s
 
 **A second log run in the same live session** updates the note in place
 (`proposed-followups.md`). Ask the eval only if the note has no `## How it went` yet;
-otherwise keep the section as it is.
+otherwise keep the section as it is, in whichever shape it was written.
 
 If the user dismisses or skips the call, write nothing: no section, no placeholder, no
 inferred rating. A free-text comment about how the user's writing should read also goes in
