@@ -21,7 +21,8 @@ No state, profile or schedule change. Session notes already written keep their o
 - **Readers take both shapes.** `skill-health-check` scores a rating of 6 or lower as
   negative and 9-10 with nothing going less well as positive; older notes keep their
   Landed/Time rules. `kb-dream` treats Went less well as it did Friction, and
-  `signal_grep.py` matches the new lines as well as the old.
+  `signal_grep.py` matches the new lines as well as the old, now including old poor
+  Landed/Time answers and a `none` picked alongside a real cost, with a unit test.
 
 ## [1.17.2] - 2026-12-15
 

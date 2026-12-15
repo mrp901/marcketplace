@@ -24,12 +24,12 @@ interactive question tool, never as a markdown list. It should take under 15 sec
 
 | Header | Question | Options |
 |---|---|---|
-| Rating | How would you rate this session, 1 to 10 (10 is best)? | 9-10 · 7-8 · 5-6 · 1-4 |
+| Rating | How would you rate this session, 1 to 10 (10 is best)? Pick a band, or type an exact number under Other. | 9-10 · 7-8 · 5-6 · 1-4 |
 | Went well | What went well? (multi-select) | Right first time · Saved me time · Good calls without asking · Nothing stood out |
 | Less well | What went less well? (multi-select) | None · Too many questions · Rework or wrong assumption · Slow tools or retries |
 
-The tool caps options at four, so Rating offers bands; the Rating question's own text says an
-exact number can be typed in its free-text option. An empty multi-select may not submit,
+The tool caps options at four, so Rating offers bands, and its question text invites an exact
+number in the free-text option: ask it as written. An empty multi-select may not submit,
 which is why each multi-select has a "nothing" option. Don't mark any option as recommended:
 the user rates, the skill doesn't lead.
 
@@ -38,7 +38,9 @@ to limit the answer. Whatever text comes back - a typed free-text answer, or a n
 pick - goes, verbatim, in **Said**, prefixed with the question's header when more than one
 question carried text (`Less well: "..."`). Never map free text onto an option label. A typed
 answer to a "went" question is recorded as `other` alongside any picks; a typed Rating is
-recorded as the number when it is a whole number from 1 to 10, otherwise as `other`.
+recorded as the number when it is a whole number from 1 to 10, otherwise as `other`. A
+"nothing" option (`none`, `nothing stood out`) is recorded only when it is the sole pick;
+picked alongside anything else, drop it.
 
 ## Recording
 
@@ -55,7 +57,8 @@ session negative on its own, exactly as Friction never did.
 They stay as written, are never rewritten to the new shape, and readers score them by the
 rules they were written under: `Landed: partly`/`no` or `Time: took too long`/`not worth
 it` negative; `Landed: yes, fully` with `Time` faster or about right and Friction `none`
-positive; `mostly` neutral; Friction is the old **Went less well**.
+positive; `mostly` neutral; Friction is the old **Went less well**. A value that is not an
+option label (`borderline`, a typed phrase) is context, like `other`.
 
 **Skills run** lists the plugin skills actually invoked in the session (by skill name, from
 the conversation), so a rating can be attributed. It never lists session-log itself, which

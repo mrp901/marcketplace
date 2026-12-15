@@ -34,8 +34,12 @@ PATTERNS = {
     ),
     "friction": re.compile(
         r"\b(again|every time|keep forgetting|same as before|carried forward)\b"
-        r"|\*\*(?:Friction|Went less well):\*\*\s*(?!none\b)\w"
-        r"|\*\*Rating:\*\*\s*(?:[1-6](?:-\d+)?|other)\b",
+        # session-log's eval line; deliberately broad (a first pass, not a verdict):
+        # any cost picked, a rating of 6 or lower or untyped, an old poor Landed/Time.
+        r"|\*\*(?:Friction|Went less well):\*\*\s*(?!none\s*(?:·|$))\w"
+        r"|\*\*Rating:\*\*\s*(?:[1-6](?:-\d+)?|other)\b"
+        r"|\*\*Landed:\*\*\s*(?:partly|no)\b"
+        r"|\*\*Time:\*\*\s*(?:took too long|not worth it)\b",
         re.IGNORECASE,
     ),
 }

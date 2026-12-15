@@ -42,7 +42,7 @@ generated: { by: session-log, at: 2026-09-22T17:40:00+10:00 }
 
 ## How it went
 
-- **Rating:** 7-8/10 · **Went well:** right first time · **Went less well:** rework or wrong assumption, other
+- **Rating:** 7-8/10 · **Went well:** saved me time · **Went less well:** rework or wrong assumption, other
 - **Skills run:** none
 - **Said:** "should have checked the baseline before quoting 14%"
 
