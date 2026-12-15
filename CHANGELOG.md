@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-15
+
+`kb-dream` writes a dream note's Surfaced items as plain bullets. No state, profile or board
+change: board `dream:` lines stay checkboxes and are still the only place a tick acts.
+
+### Changed
+- **Dream note Surfaced items and fold proposals are plain bullets, not `- [ ]` boxes**, each
+  ending with its board tag (and fold id), and keeping the full ask, options and source as the
+  lasting record. Unticked boxes in notes read as open to-dos long after their board lines
+  closed: 153 had built up across 65 notes, 142 of them already settled. Existing notes are
+  left as written.
+
 ## [1.17.1] - 2026-12-15
 
 Three accepted `kb-dream` skill folds (fold-261211-1 to -3). Rules only: no state, profile

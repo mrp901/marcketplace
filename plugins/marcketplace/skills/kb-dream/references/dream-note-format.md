@@ -27,7 +27,7 @@ session notes + inbox + <scope> · **Access:** <how this run reached the knowled
 - **<fact>.** Recorded to [<memory entry>](../<path>.md). <source note, one clause>.
 
 ## Surfaced for you
-- [ ] **<Judgement call, fold proposal, or insight>.** Why it needs you, concrete options.
+- **<Judgement call, fold proposal, or insight>.** Why it needs you, concrete options. (`dream:<yymmdd>-N`)
 
 ## Flags
 - **Stale:** ... · **Open follow-ups:** ... · **Name/fact watch:** clean | ... ·
@@ -43,6 +43,14 @@ session notes + inbox + <scope> · **Access:** <how this run reached the knowled
 "What I curated" is a table because it is a ledger, not a narrative: one row per change,
 four short cells, no cell running to a paragraph. Only "Surfaced" earns prose, and only
 the sentence that makes the ask legible.
+
+**Surfaced items are plain bullets, never checkboxes.** The board line is the only place a
+tick acts; an unticked box in the note reads as an open to-do long after its line closed
+(153 such boxes had piled up across the dreams by 15 Dec 2026, 142 of them already settled).
+Each bullet ends with its board tag in brackets, so the note and the board line can always
+be matched, and keeps the whole ask: what, why it needs the user, the options, the source
+link. The note is the lasting record once the board line is closed or pruned, so never
+shorten a bullet to the board line's wording.
 
 **Bad** (one row, one paragraph, mostly re-explaining a note that already exists):
 

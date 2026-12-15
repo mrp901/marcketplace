@@ -49,7 +49,7 @@ target skill as `candidate`), written in the same run, so a `settle` tick on its
 finds it by `id`.
 
 ```markdown
-- [ ] **Fold: `<skill>/SKILL.md` <section>.** <one clause of what's wrong now>.
+- **Fold: `<skill>/SKILL.md` <section>.** <one clause of what's wrong now>. (`dream:<yymmdd>-N`, `fold-<yymmdd>-N`)
   Proposed edit:
   > <the exact replacement line or block>
   Source: [<memory entry>](../<path>.md), settled since <date>.
