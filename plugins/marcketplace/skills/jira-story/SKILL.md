@@ -102,6 +102,9 @@ confirmation gate (`references/idea-ticket-format.md`, `idea-ticket-audit-rubric
    in New mode, shaped by Step 3. Then a short summary of which ACs changed and why, one
    line each; do not paste the AC text back. Knowledge base or file: write it and say
    where it landed. Never create or edit without the user's go-ahead on the final text.
+   A subagent never writes to the tracker: it drafts to a file and this session pushes
+   after the go-ahead. If the harness blocks a tracker write, stop and give the user the
+   exact text to paste; never try another route, and never add a permission rule yourself.
 10. **Take the grade, compound it.** At the start of each pass, read the `ticket_prose`
     register and the voice ledger's jira-story entries (per `../../shared/voice.md`). If a
     next ticket is queued, apply what you just learned without being asked. Treat a score or

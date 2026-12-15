@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-15
+
+Three accepted `kb-dream` skill folds (fold-261211-1 to -3). Rules only: no state, profile
+or schedule change.
+
+### Changed
+- **`idea-spar` market lens** labels each place a vendor is ahead of us as a deliberate
+  choice, a planned gap or unknown, and leaves whether it matters to the user.
+- **`idea-spar` sketches** reuse the screen's existing parts, add nothing decorative, and
+  keep the user's and leadership's recorded decisions unless a later decision overrode them.
+- **`idea-spar` packs** check who can see a page before republishing to it: a republish is
+  live at once to everyone it is shared with.
+- **`transcript`** says when a recording covers only part of a meeting, and points at
+  decision records elsewhere before anyone concludes a topic was not discussed.
+- **`jira-story` and `action-sweep`** keep tracker writes out of subagents; a write the
+  harness blocks stops with the exact text for the user (`action-sweep` returns `blocked`),
+  never another route or a new permission rule.
+
 ## [1.17.0] - 2026-12-11
 
 `action-sweep` finds tracker tags from the tracker app's DM. No state migration: three new

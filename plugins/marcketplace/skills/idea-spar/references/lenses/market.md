@@ -27,6 +27,13 @@ vendor, what they ship, how they frame it (quoted), and the source URL.
    - **Trap** - others built it and it didn't land (deprecated, buried, complained about).
    - **No effect** - true but irrelevant to the decision; goes to "Checked, no bearing".
 
+**Where a vendor is ahead, say why we aren't.** Before a finding says a vendor has
+something we lack, check the kb and the tracker and label our side of it: a **deliberate
+choice**, a **planned gap** or **unknown**. Never assume a gap. An earlier set of competitor
+cards treated every missing capability as one, and the user's review showed several were
+deliberate choices, which made those sections unusable. Whether the difference matters is
+the user's call, not the lens's.
+
 Only table stakes, differentiator and trap become findings, plus provider behaviour
 (below), which takes no class.
 
