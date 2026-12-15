@@ -79,7 +79,8 @@ one-line `kb.paths.log` entry instead of a note.
    and its single authority", carries the same rule for every skill that writes to the
    kb - it is not unique to this one, but this is the skill that paid for it).
 3a. **Ask how it went** - interactive log mode, live session, note being written only. One
-   question call, three questions: did it land, was it worth the time, where was the friction.
+   question call, three questions: a 1-10 rating, what went well, what went less well (the
+   last two offer suggestions and take free text).
    The answers become the note's `## How it went` section, the only place the user's own
    rating of a session is recorded; skill-health-check and kb-dream read it. Unattended, an
    archived transcript, or the user dismisses it: no section, never a guessed rating. Wording

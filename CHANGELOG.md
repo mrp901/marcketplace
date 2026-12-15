@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-15
+
+`session-log`'s attended eval asks for a 1-10 rating, what went well and what went less well.
+No state, profile or schedule change. Session notes already written keep their old
+`Landed · Time · Friction` line and are still read.
+
+### Changed
+- **`session-log` eval questions.** One question call, three questions: a 1-10 rating
+  (offered as bands, since the question tool caps options at four; a typed whole number is
+  recorded as itself), what went well and what went less well, both multi-select with
+  suggestions and free text. `## How it went` records `**Rating:** · **Went well:** ·
+  **Went less well:**`. Went less well keeps the old Friction options.
+- **Readers take both shapes.** `skill-health-check` scores a rating of 6 or lower as
+  negative and 9-10 with nothing going less well as positive; older notes keep their
+  Landed/Time rules. `kb-dream` treats Went less well as it did Friction, and
+  `signal_grep.py` matches the new lines as well as the old, now including old poor
+  Landed/Time answers and a `none` picked alongside a real cost, with a unit test.
+
 ## [1.17.2] - 2026-12-15
 
 `kb-dream` writes a dream note's Surfaced items as plain bullets. No state, profile or board

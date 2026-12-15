@@ -28,8 +28,9 @@ connector read alone" when the knowledge base is remote-only.
 - **Recurring friction** - the same complaint or workaround appearing in more than one
   session note since the last dream. A `## How it went` section (session-log's attended
   eval) is the user's own rating. It is recurring friction only when two or more notes since
-  the last dream share a skill under **Skills run** and either the same **Friction** option
-  or a poor **Landed**/**Time** answer, or when their **Said** text names the same
+  the last dream share a skill under **Skills run** and either the same **Went less well**
+  option or a rating of 6 or lower (notes before 1.18.0: the same **Friction** option or a
+  poor **Landed**/**Time** answer), or when their **Said** text names the same
   complaint. The same option on unrelated sessions is not a pattern (four options repeat by
   chance). Record it with the newest note as `source:` and the others listed in the entry's
   body. One poor rating is never a pattern: leave it to skill-health-check, which scores

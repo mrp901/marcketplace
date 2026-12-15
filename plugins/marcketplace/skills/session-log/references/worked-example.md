@@ -7,7 +7,7 @@ corrected a figure.
 comparison baseline) and made a decision (use the same weekdays instead) - worth a note.
 
 **Eval asked** (attended, live session, note being written): the user answered all three
-questions and typed a comment, so the note carries `## How it went`.
+questions and typed a comment on what went less well, so the note carries `## How it went`.
 
 **Note written**, `Sessions/2026-09-22-lane-table-baseline-corrected.md`:
 
@@ -42,7 +42,7 @@ generated: { by: session-log, at: 2026-09-22T17:40:00+10:00 }
 
 ## How it went
 
-- **Landed:** yes, fully · **Time:** took too long · **Friction:** rework or wrong assumption
+- **Rating:** 7-8/10 · **Went well:** saved me time · **Went less well:** rework or wrong assumption, other
 - **Skills run:** none
 - **Said:** "should have checked the baseline before quoting 14%"
 
